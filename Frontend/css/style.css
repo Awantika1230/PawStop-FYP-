@@ -1,0 +1,150 @@
+
+/* General styling */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f3f8f1;
+    color: #263b2b;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 30px 16px;
+}
+
+/* Main container */
+.register-container {
+    width: 100%;
+    max-width: 1000px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    background: white;
+    border-radius: 18px;
+    overflow: hidden;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
+}
+
+/* Welcome section */
+.welcome-section {
+    background: #dff0df;
+    padding: 60px 40px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    text-align: center;
+}
+
+.welcome-section h1 {
+    font-size: 32px;
+    color: #245b35;
+    margin-bottom: 16px;
+}
+
+.welcome-section p {
+    font-size: 16px;
+    line-height: 1.7;
+    color: #47664d;
+}
+
+/* Form section */
+.form-section {
+    padding: 45px 40px;
+}
+
+.form-section h2 {
+    font-size: 26px;
+    margin-bottom: 10px;
+    color: #245b35;
+}
+
+.form-section > p {
+    color: #718075;
+    font-size: 14px;
+    margin-bottom: 25px;
+}
+
+form label {
+    display: block;
+    margin: 15px 0 7px;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+form input {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid #d5e1d5;
+    border-radius: 8px;
+    outline: none;
+    font-size: 14px;
+}
+
+form input:focus {
+    border-color: #4b9b5c;
+    box-shadow: 0 0 0 3px rgba(75, 155, 92, 0.12);
+}
+
+/* Submit button */
+form button {
+    width: 100%;
+    padding: 14px;
+    margin-top: 25px;
+    background: #347c47;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background 0.3s;
+}
+
+form button:hover {
+    background: #245b35;
+}
+
+/* Message */
+#message {
+    margin-top: 12px;
+    font-size: 14px;
+}
+
+/* Login link */
+.form-section a {
+    color: #347c47;
+    font-weight: bold;
+    text-decoration: none;
+}
+
+/* Responsive layout */
+@media (max-width: 700px) {
+    .register-container {
+        grid-template-columns: 1fr;
+    }
+
+    .welcome-section {
+        padding: 35px 20px;
+    }
+
+    .welcome-section h1 {
+        font-size: 26px;
+    }
+
+    .form-section {
+        padding: 30px 22px;
+    }
+}
+
+.welcome-image {
+    width: 100%;
+    max-width: 320px;
+    height: 220px;
+    object-fit: contain;
+    display: block;
+    margin: 0 auto 25px;
+}
