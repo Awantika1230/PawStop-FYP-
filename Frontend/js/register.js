@@ -1,10 +1,8 @@
-
 const registerForm = document.getElementById("registerForm");
 
-registerForm.addEventListener("submit", function(event) {
+registerForm.addEventListener("submit", async function(event) {
     event.preventDefault();
 
-    // Get values from the form
     const fullName = document.getElementById("fullName").value.trim();
     const email = document.getElementById("email").value.trim();
     const phone = document.getElementById("phone").value.trim();
@@ -13,32 +11,58 @@ registerForm.addEventListener("submit", function(event) {
 
     const message = document.getElementById("message");
 
-    // Check password length
-    // Strong password validation
     const passwordPattern = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/;
 
+    // Password validation
     if (!passwordPattern.test(password)) {
         message.textContent =
             "Password must have at least 8 characters, one uppercase letter, one lowercase letter, one number and one special character.";
-
         message.style.color = "red";
         return;
     }
 
-    // Check password confirmation
+    // Confirm password validation
     if (password !== confirmPassword) {
         message.textContent = "Passwords do not match!";
         message.style.color = "red";
         return;
     }
 
-    // Temporary success message
-    message.textContent = "Form validation successful!";
-    message.style.color = "green";
+    // Send registration details to backend
+    try {
+        message.textContent = "Registering...";
+        message.style.color = "blue";
 
-    console.log({
-        fullName,
-        email,
-        phone
-    });
+        const response = await fetch("http://localhost:5000/api/auth/register", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                fullName,
+                email,
+                phone,
+                password
+            })
+        });
+
+        const data = await response.json();
+
+        if (response.ok) {
+            message.textContent = data.message;
+            message.style.color = "green";
+
+            registerForm.reset();
+        } else {
+            message.textContent = data.message;
+            message.style.color = "red";
+        }
+
+    } catch (error) {
+        console.error("Registration error:", error);
+
+        message.textContent =
+            "Unable to connect to the server. Please try again.";
+        message.style.color = "red";
+    }
 });

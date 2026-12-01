@@ -1,0 +1,141 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PawStop | My Pets</title>
+    <link rel="stylesheet" href="css/pets.css">
+</head>
+
+<body>
+
+    <!-- Navigation Bar -->
+    <header class="navbar">
+        <a href="dashboard.html" class="logo">🐾 PawStop</a>
+
+        <nav>
+            <a href="dashboard.html">Home</a>
+            <a href="pets.html" class="active">My Pets</a>
+            <a href="booking.html">Book a Ride</a>
+            <a href="ride-history.html">Ride History</a>
+        </nav>
+
+        <div class="user-section">
+            <span id="welcomeUser">Welcome!</span>
+            <button id="logoutBtn">Logout</button>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container">
+
+        <section class="page-heading">
+            <div>
+                <p class="eyebrow">YOUR LITTLE COMPANIONS</p>
+                <h1>My Pets 🐾</h1>
+                <p>Manage your pets' profiles and transportation details.</p>
+            </div>
+
+            <button id="addPetBtn" class="primary-btn">
+                + Add New Pet
+            </button>
+        </section>
+
+        <!-- Pet Cards -->
+        <section class="pets-grid" id="petsGrid">
+            <p id="petsLoading">Loading your pets...</p>
+        </section>
+
+
+        <!-- Add Pet Form -->
+        <section class="form-section" id="petFormSection" hidden>
+
+            <h2>Add a New Pet 🐾</h2>
+
+            <form id="petForm">
+
+                <div class="form-grid">
+
+                    <div class="form-group">
+                        <label for="petName">Pet Name *</label>
+                        <input type="text" id="petName"
+                               placeholder="Enter pet name" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="species">Species *</label>
+                        <select id="species" required>
+                            <option value="">Select species</option>
+                            <option value="Dog">Dog</option>
+                            <option value="Cat">Cat</option>
+                            <option value="Rabbit">Rabbit</option>
+                            <option value="Bird">Bird</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="breed">Breed</label>
+                        <input type="text" id="breed"
+                               placeholder="Enter breed">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="age">Age (years)</label>
+                        <input type="number" id="age"
+                               min="0" max="100" step="0.1"
+                               placeholder="e.g. 2">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="weight">Weight (kg)</label>
+                        <input type="number" id="weight"
+                               min="0.01" max="999.99" step="0.01"
+                               placeholder="e.g. 5">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="size">Pet Size</label>
+                        <select id="size">
+                            <option value="">Select size</option>
+                            <option value="small">Small</option>
+                            <option value="medium">Medium</option>
+                            <option value="large">Large</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group full-width">
+                        <label for="requirements">
+                            Special Transportation Requirements
+                        </label>
+                        <textarea id="requirements"
+                            placeholder="Does your pet need a carrier, special handling or extra space?"></textarea>
+                    </div>
+
+                </div>
+
+                <div class="form-buttons">
+                    <button type="submit" class="primary-btn">
+                        Save Pet
+                    </button>
+
+                    <button type="button" id="cancelPetBtn"
+                            class="cancel-btn">
+                        Cancel
+                    </button>
+                </div>
+
+            </form>
+        </section>
+
+    </main>
+
+    <footer>
+        <p>© 2026 PawStop. Made with ❤️ for pets.</p>
+    </footer>
+
+    <script src="js/pets.js"></script>
+
+</body>
+</html>

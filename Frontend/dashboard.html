@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PawStop | Home</title>
+    <link rel="stylesheet" href="css/dashboard.css">
+</head>
+
+<body>
+
+    <!-- Navigation Bar -->
+    <header class="navbar">
+        <a href="dashboard.html" class="logo">🐾 PawStop</a>
+
+        <nav>
+            <a href="dashboard.html" class="active">Home</a>
+            <a href="pets.html">My Pets</a>
+            <a href="booking.html">Book a Ride</a>
+            <a href="ride-history.html">Ride History</a>
+        </nav>
+
+        <div class="user-section">
+            <span id="welcomeUser">Welcome!</span>
+            <button id="logoutBtn">Logout</button>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container">
+
+        <section class="welcome-section">
+            <div>
+                <p class="eyebrow">YOUR PET'S JOURNEY STARTS HERE</p>
+                <h1>Welcome to PawStop! 🐾</h1>
+                <p>
+                    Safe, comfortable and reliable transportation
+                    for the pets you love.
+                </p>
+            </div>
+        </section>
+
+        <!-- Quick Actions -->
+        <section class="quick-actions">
+            <h2>What would you like to do today?</h2>
+
+            <div class="action-grid">
+
+                <a href="booking.html" class="action-card">
+                    <span class="action-icon">🚕</span>
+                    <h3>Book a Ride</h3>
+                    <p>Find a suitable driver for your pet.</p>
+                </a>
+
+                <a href="rescue.html" class="action-card emergency">
+                    <span class="action-icon">🆘</span>
+                    <h3>Emergency Rescue</h3>
+                    <p>Request urgent transportation for an animal.</p>
+                </a>
+
+                <a href="pets.html" class="action-card">
+                    <span class="action-icon">🐶</span>
+                    <h3>My Pets</h3>
+                    <p>Manage your pet profiles and details.</p>
+                </a>
+
+            </div>
+        </section>
+
+        <!-- Pet Section -->
+        <section class="pets-section">
+            <div class="section-heading">
+                <h2>My Pets</h2>
+                <a href="pets.html">View all →</a>
+            </div>
+
+            <div class="empty-state">
+                <span>🐾</span>
+                <h3>Your pet's profile will appear here!</h3>
+                <p>Add your pet to make booking rides easier.</p>
+                <a href="pets.html" class="primary-btn">+ Add Your Pet</a>
+            </div>
+        </section>
+
+        <!-- Ride History -->
+        <section class="history-section">
+            <h2>Recent Rides</h2>
+            <div class="empty-state">
+                <span>🚕</span>
+                <h3>No rides yet</h3>
+                <p>Your recent ride bookings will appear here.</p>
+            </div>
+        </section>
+
+    </main>
+
+    <footer>
+        <p>© 2026 PawStop. Made with ❤️ for pets.</p>
+    </footer>
+
+    <script src="js/dashboard.js"></script>
+
+</body>
+</html>
