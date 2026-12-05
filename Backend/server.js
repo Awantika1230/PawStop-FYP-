@@ -19,6 +19,10 @@ app.use('/api/auth', authRoutes);
 const petRoutes = require('./routes/petRoutes');
 app.use('/api/pets', petRoutes);
 
+// Driver Management routes
+const driverRoutes = require('./routes/driverRoutes');
+app.use('/api/drivers', driverRoutes);
+
 // Home route
 app.get('/', (req, res) => {
     res.send('Welcome to PawStop Backend!');

@@ -1,3 +1,4 @@
+
 const db = require('../config/db');
 const bcrypt = require('bcrypt');
 const jwt = require('jsonwebtoken');
@@ -5,14 +6,25 @@ const jwt = require('jsonwebtoken');
 // User Registration
 const registerUser = async (req, res) => {
     try {
-        const { fullName, email, phone, password } = req.body;
+        const { fullName, email, phone, password, role } = req.body;
 
-        if (!fullName || !email || !phone || !password) {
+        // Validate required fields
+        if (!fullName || !email || !phone || !password || !role) {
             return res.status(400).json({
                 message: 'Please fill in all required fields.'
             });
         }
 
+        // Only allow public registration as Pet Owner or Driver
+        const allowedRoles = ['pet_owner', 'driver'];
+
+        if (!allowedRoles.includes(role)) {
+            return res.status(400).json({
+                message: 'Invalid account type selected.'
+            });
+        }
+
+        // Check whether email already exists
         const [existingUsers] = await db.promise().execute(
             'SELECT user_id FROM users WHERE email = ?',
             [email]
@@ -24,12 +36,14 @@ const registerUser = async (req, res) => {
             });
         }
 
+        // Hash password
         const hashedPassword = await bcrypt.hash(password, 10);
 
+        // Save user with selected role
         await db.promise().execute(
-            `INSERT INTO users (full_name, email, phone, password)
-             VALUES (?, ?, ?, ?)`,
-            [fullName, email, phone, hashedPassword]
+            `INSERT INTO users (full_name, email, phone, password, role)
+             VALUES (?, ?, ?, ?, ?)`,
+            [fullName, email, phone, hashedPassword, role]
         );
 
         return res.status(201).json({
