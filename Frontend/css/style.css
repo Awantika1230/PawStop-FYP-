@@ -89,6 +89,28 @@ form input:focus {
     box-shadow: 0 0 0 3px rgba(75, 155, 92, 0.12);
 }
 
+
+/* Account Type Dropdown */
+form select {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid #d5e1d5;
+    border-radius: 8px;
+    outline: none;
+    font-size: 14px;
+    font-family: Arial, sans-serif;
+    background-color: white;
+    color: #263b2b;
+    cursor: pointer;
+    appearance: auto;
+}
+
+form select:focus {
+    border-color: #4b9b5c;
+    box-shadow: 0 0 0 3px rgba(75, 155, 92, 0.12);
+}
+
+
 /* Submit button */
 form button {
     width: 100%;

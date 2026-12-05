@@ -1,0 +1,302 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Driver Dashboard | PawStop</title>
+
+    <link rel="stylesheet" href="css/driver-dashboard.css">
+</head>
+
+<body>
+
+    <!-- Navigation Bar -->
+    <header class="navbar">
+
+        <div class="logo">
+            <a href="driver-dashboard.html">PawStop<span>.</span></a>
+        </div>
+
+        <nav class="nav-links">
+            <a href="driver-dashboard.html" class="active">Home</a>
+            <a href="driver.html">My Driver Profile</a>
+            <a href="ride-requests.html">Ride Requests</a>
+            <a href="ride-history.html">Ride History</a>
+        </nav>
+
+        <div class="nav-user">
+            <span id="welcomeUser">Welcome, Driver!</span>
+            <button id="logoutBtn" class="logout-btn">Logout</button>
+        </div>
+
+    </header>
+
+
+    <!-- Main Dashboard -->
+    <main class="dashboard-container">
+
+        <!-- Welcome Section -->
+        <section class="welcome-section">
+
+            <div class="welcome-content">
+                <p class="eyebrow">DRIVER DASHBOARD</p>
+
+                <h1 id="welcomeHeading">Welcome back!</h1>
+
+                <p>
+                    Thank you for being part of PawStop.
+                    Together, we make pet transportation safer and easier.
+                </p>
+            </div>
+
+            <div class="welcome-image">
+                <img
+                    src="images/driver-dashboard.png"
+                    alt="A happy dog travelling safely">
+            </div>
+
+        </section>
+
+
+        <!-- Availability Section -->
+        <section class="availability-section">
+
+            <div>
+                <h2>Your Availability</h2>
+                <p>Choose whether you are currently available for ride requests.</p>
+            </div>
+
+            <div class="availability-control">
+                <span id="availabilityText">Loading status...</span>
+
+                <label class="switch">
+                    <input type="checkbox" id="availabilityToggle">
+                    <span class="slider"></span>
+                </label>
+            </div>
+
+        </section>
+
+
+        <!-- Dashboard Summary -->
+        <section class="summary-section">
+
+            <div class="summary-card">
+                <div class="card-icon">👤</div>
+                <div>
+                    <p>Profile Status</p>
+                    <h3 id="profileStatus">Loading...</h3>
+                </div>
+            </div>
+
+            <div class="summary-card">
+                <div class="card-icon">🚗</div>
+                <div>
+                    <p>Vehicle Type</p>
+                    <h3 id="vehicleType">Loading...</h3>
+                </div>
+            </div>
+
+            <div class="summary-card">
+                <div class="card-icon">🐾</div>
+                <div>
+                    <p>Accepted Animals</p>
+                    <h3 id="acceptedAnimals">Loading...</h3>
+                </div>
+            </div>
+
+            <div class="summary-card">
+                <div class="card-icon">🚑</div>
+                <div>
+                    <p>Emergency Support</p>
+                    <h3 id="emergencyStatus">Loading...</h3>
+                </div>
+            </div>
+
+        </section>
+
+
+        <!-- Main Dashboard Content -->
+        <section class="dashboard-grid">
+
+            <!-- Driver Profile Overview -->
+            <div class="dashboard-card">
+
+                <div class="section-heading">
+                    <h2>Driver Profile</h2>
+                    <a href="driver.html">Edit Profile</a>
+                </div>
+
+                <div class="detail-list">
+
+                    <div class="detail-item">
+                        <span>Full Name</span>
+                        <strong id="driverName">-</strong>
+                    </div>
+
+                    <div class="detail-item">
+                        <span>Phone Number</span>
+                        <strong id="driverPhone">-</strong>
+                    </div>
+
+                    <div class="detail-item">
+                        <span>Driving Experience</span>
+                        <strong id="driverExperience">-</strong>
+                    </div>
+
+                    <div class="detail-item">
+                        <span>Driving Licence</span>
+                        <strong id="driverLicense">-</strong>
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- Vehicle Information -->
+            <div class="dashboard-card">
+
+                <div class="section-heading">
+                    <h2>Vehicle Information</h2>
+                    <a href="driver.html">Edit Vehicle</a>
+                </div>
+
+                <div class="detail-list">
+
+                    <div class="detail-item">
+                        <span>Vehicle Type</span>
+                        <strong id="vehicleTypeDetail">-</strong>
+                    </div>
+
+                    <div class="detail-item">
+                        <span>Vehicle Model</span>
+                        <strong id="vehicleModel">-</strong>
+                    </div>
+
+                    <div class="detail-item">
+                        <span>Registration Number</span>
+                        <strong id="registrationNumber">-</strong>
+                    </div>
+
+                    <div class="detail-item">
+                        <span>Available Seats</span>
+                        <strong id="availableSeats">-</strong>
+                    </div>
+
+                    <div class="detail-item">
+                        <span>Pet Capacity</span>
+                        <strong id="petCapacity">-</strong>
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- Pet Transportation Preferences -->
+            <div class="dashboard-card">
+
+                <div class="section-heading">
+                    <h2>Pet Transportation</h2>
+                    <a href="driver.html">Edit Preferences</a>
+                </div>
+
+                <div class="preference-content">
+
+                    <div>
+                        <span>Accepted Species</span>
+                        <p id="acceptedSpeciesDetail">-</p>
+                    </div>
+
+                    <div>
+                        <span>Accepted Pet Sizes</span>
+                        <p id="acceptedSizes">-</p>
+                    </div>
+
+                    <div>
+                        <span>Transportation Facilities</span>
+                        <p id="facilities">-</p>
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- Emergency Support -->
+            <div class="dashboard-card">
+
+                <div class="section-heading">
+                    <h2>Emergency & Rescue Support</h2>
+                    <a href="driver.html">Edit Preferences</a>
+                </div>
+
+                <div class="preference-content">
+
+                    <div>
+                        <span>Emergency Participation</span>
+                        <p id="emergencyWillingness">-</p>
+                    </div>
+
+                    <div>
+                        <span>Supported Emergency Types</span>
+                        <p id="emergencyTypes">-</p>
+                    </div>
+
+                    <div>
+                        <span>Additional Notes</span>
+                        <p id="emergencyNotes">-</p>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- Quick Actions -->
+        <section class="quick-actions">
+
+            <h2>Quick Actions</h2>
+
+            <div class="action-grid">
+
+                <a href="ride-requests.html" class="action-card">
+                    <span>📋</span>
+                    <h3>Ride Requests</h3>
+                    <p>View and respond to incoming ride requests.</p>
+                </a>
+
+                <a href="driver.html" class="action-card">
+                    <span>👤</span>
+                    <h3>Manage Profile</h3>
+                    <p>Update your personal and vehicle information.</p>
+                </a>
+
+                <a href="ride-history.html" class="action-card">
+                    <span>🕒</span>
+                    <h3>Ride History</h3>
+                    <p>Review your previous transportation activities.</p>
+                </a>
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p>© 2026 PawStop. Making every pet journey safer. 🐾</p>
+    </footer>
+
+
+    <script src="js/driver-dashboard.js"></script>
+
+</body>
+</html>

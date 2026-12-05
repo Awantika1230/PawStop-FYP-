@@ -1,0 +1,408 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PawStop | Driver Management</title>
+    <link rel="stylesheet" href="css/driver.css">
+</head>
+
+<body>
+
+    <!-- Navigation Bar -->
+    <header class="navbar">
+        <a href="driver-dashboard.html" class="logo">🐾 PawStop</a>
+
+        <nav>
+            <a href="driver-dashboard.html">Home</a>
+            <a href="driver.html" class="active">My Driver Profile</a>
+            <a href="ride-requests.html">Ride Requests</a>
+            <a href="ride-history.html">Ride History</a>
+        </nav>
+
+        <div class="user-section">
+            <span id="welcomeUser">Welcome!</span>
+            <button id="logoutBtn">Logout</button>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container">
+
+        <!-- Page Heading -->
+        <section class="page-heading">
+            <div>
+                <p class="eyebrow">JOIN OUR PET-FRIENDLY DRIVER NETWORK</p>
+                <h1>Driver Management 🚗</h1>
+                <p>Set up your driver profile and tell us how you can
+                   safely transport our furry passengers.</p>
+            </div>
+        </section>
+
+        <!-- Main Driver Form -->
+        <section class="form-section">
+
+            <form id="driverForm">
+
+                <!-- 01: Driver Profile -->
+                <div class="section-heading">
+                    <div>
+                        <p class="section-label">01 — PERSONAL DETAILS</p>
+                        <h2>Driver Profile</h2>
+                        <p>Tell us a little about yourself.</p>
+                    </div>
+                    <span class="section-icon">👤</span>
+                </div>
+
+                <div class="form-grid">
+
+                    <div class="form-group">
+                        <label for="driverName">Full Name *</label>
+                        <input type="text" id="driverName"
+                               placeholder="Enter your full name" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="driverPhone">Phone Number *</label>
+                        <input type="tel" id="driverPhone"
+                               placeholder="Enter phone number" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="licenseNumber">Driving Licence Number *</label>
+                        <input type="text" id="licenseNumber"
+                               placeholder="Enter licence number" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="experience">Driving Experience *</label>
+                        <select id="experience" required>
+                            <option value="">Select experience</option>
+                            <option value="less_than_1">Less than 1 year</option>
+                            <option value="1_to_3">1–3 years</option>
+                            <option value="3_to_5">3–5 years</option>
+                            <option value="5_to_10">5–10 years</option>
+                            <option value="more_than_10">More than 10 years</option>
+                        </select>
+                    </div>
+
+                </div>
+
+                <div class="form-divider"></div>
+
+                <!-- 02: Vehicle Details -->
+                <div class="section-heading">
+                    <div>
+                        <p class="section-label">02 — VEHICLE DETAILS</p>
+                        <h2>Your Vehicle</h2>
+                        <p>Provide information about the vehicle you will use.</p>
+                    </div>
+                    <span class="section-icon">🚘</span>
+                </div>
+
+                <div class="form-grid">
+
+                    <div class="form-group">
+                        <label for="vehicleType">Vehicle Type *</label>
+                        <select id="vehicleType" required>
+                            <option value="">Select vehicle type</option>
+                            <option value="hatchback">Hatchback</option>
+                            <option value="sedan">Sedan</option>
+                            <option value="suv">SUV</option>
+                            <option value="van">Van</option>
+                            <option value="other">Other</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="vehicleModel">Vehicle Model *</label>
+                        <input type="text" id="vehicleModel"
+                               placeholder="e.g. Suzuki Swift" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="registrationNumber">Vehicle Registration Number *</label>
+                        <input type="text" id="registrationNumber"
+                               placeholder="Enter registration number" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="availableSeats">Available Passenger Seats *</label>
+                        <input type="number" id="availableSeats"
+                               min="1" max="20" placeholder="e.g. 3" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="petCapacity">Maximum Pets You Can Carry *</label>
+                        <input type="number" id="petCapacity"
+                               min="1" max="10" placeholder="e.g. 2" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="maxPetWeight">Maximum Pet Weight (kg)</label>
+                        <input type="number" id="maxPetWeight"
+                               min="1" max="500" placeholder="e.g. 30">
+                    </div>
+
+                </div>
+
+                <div class="form-divider"></div>
+
+                <!-- 03: Pet Transportation Preferences -->
+                <div class="section-heading">
+                    <div>
+                        <p class="section-label">03 — PET COMPATIBILITY</p>
+                        <h2>Pet Transportation Preferences</h2>
+                        <p>Choose which animals you are comfortable transporting.</p>
+                    </div>
+                    <span class="section-icon">🐾</span>
+                </div>
+
+                <!-- Accepted Animals -->
+                <div class="preference-group">
+
+                    <label class="preference-title">
+                        Which animals do you accept? *
+                    </label>
+
+                    <div class="checkbox-grid">
+
+                        <label class="check-option">
+                            <input type="checkbox" name="species" value="Dog">
+                            🐶 Dogs
+                        </label>
+
+                        <label class="check-option">
+                            <input type="checkbox" name="species" value="Cat">
+                            🐱 Cats
+                        </label>
+
+                        <label class="check-option">
+                            <input type="checkbox" name="species" value="Rabbit">
+                            🐰 Rabbits
+                        </label>
+
+                        <label class="check-option">
+                            <input type="checkbox" name="species" value="Bird">
+                            🐦 Birds
+                        </label>
+
+                        <label class="check-option">
+                            <input type="checkbox" name="species" value="Other">
+                            🐾 Other animals
+                        </label>
+
+                    </div>
+                </div>
+
+                <!-- Accepted Pet Sizes -->
+                <div class="preference-group">
+
+                    <label class="preference-title">
+                        Which pet sizes can your vehicle accommodate? *
+                    </label>
+
+                    <div class="checkbox-grid">
+
+                        <label class="check-option">
+                            <input type="checkbox" name="petSizes" value="small">
+                            Small pets
+                        </label>
+
+                        <label class="check-option">
+                            <input type="checkbox" name="petSizes" value="medium">
+                            Medium pets
+                        </label>
+
+                        <label class="check-option">
+                            <input type="checkbox" name="petSizes" value="large">
+                            Large pets
+                        </label>
+
+                    </div>
+                </div>
+
+                <!-- Transportation Facilities -->
+                <div class="preference-group">
+
+                    <label class="preference-title">
+                        Transportation Facilities
+                    </label>
+
+                    <div class="checkbox-grid">
+
+                        <label class="check-option">
+                            <input type="checkbox" id="carrierAvailable">
+                            Carrier-friendly space
+                        </label>
+
+                        <label class="check-option">
+                            <input type="checkbox" id="seatBeltAvailable">
+                            Pet restraint / seat belt
+                        </label>
+
+                        <label class="check-option">
+                            <input type="checkbox" id="extraSpace">
+                            Extra space for large pets
+                        </label>
+
+                    </div>
+                </div>
+
+                <!-- Additional Transportation Preferences -->
+                <div class="form-group full-width">
+                    <label for="driverNotes">
+                        Additional Transportation Preferences
+                    </label>
+
+                    <textarea id="driverNotes"
+                        rows="4"
+                        placeholder="Mention any additional conditions or requirements for transporting pets..."></textarea>
+                </div>
+
+                <div class="form-divider"></div>
+
+                <!-- 04: Emergency & Rescue Preferences -->
+                <div class="section-heading">
+                    <div>
+                        <p class="section-label">04 — EMERGENCY & RESCUE</p>
+                        <h2>Emergency & Rescue Transportation Preferences</h2>
+                        <p>Tell us which types of emergency transportation requests you are willing to accept.</p>
+                    </div>
+                    <span class="section-icon">🚑</span>
+                </div>
+
+                <div class="preference-group">
+
+                    <label class="preference-title">
+                        Are you willing to transport injured or sick animals? *
+                    </label>
+
+                    <div class="checkbox-grid">
+
+                        <label class="check-option">
+                            <input type="radio"
+                                   name="emergencyWillingness"
+                                   value="yes" required>
+                            Yes, I can accept injured or sick animals
+                        </label>
+
+                        <label class="check-option">
+                            <input type="radio"
+                                   name="emergencyWillingness"
+                                   value="no">
+                            No, I only accept normal pet transportation
+                        </label>
+
+                        <label class="check-option">
+                            <input type="radio"
+                                   name="emergencyWillingness"
+                                   value="case">
+                            Depends on the animal's condition
+                        </label>
+
+                    </div>
+                </div>
+
+                <div class="preference-group">
+
+                    <label class="preference-title">
+                        Emergency Ride Types Accepted
+                    </label>
+
+                    <div class="checkbox-grid">
+
+                        <label class="check-option">
+                            <input type="checkbox" name="emergencyTypes"
+                                   value="injured">
+                            Injured animals
+                        </label>
+
+                        <label class="check-option">
+                            <input type="checkbox" name="emergencyTypes"
+                                   value="sick">
+                            Sick animals
+                        </label>
+
+                        <label class="check-option">
+                            <input type="checkbox" name="emergencyTypes"
+                                   value="street_rescue">
+                            Abandoned or street animals needing rescue
+                        </label>
+
+                        <label class="check-option">
+                            <input type="checkbox" name="emergencyTypes"
+                                   value="vet_transport">
+                            Urgent transportation to veterinary hospitals
+                        </label>
+
+                    </div>
+                </div>
+
+                <div class="form-group full-width">
+                    <label for="emergencyNotes">
+                        Additional Emergency Transportation Notes
+                    </label>
+
+                    <textarea id="emergencyNotes"
+                              rows="4"
+                              placeholder="e.g. I can transport animals in carriers but cannot handle severely injured animals."></textarea>
+                </div>
+
+                <div class="form-divider"></div>
+
+                <!-- 05: Availability -->
+                <div class="section-heading">
+                    <div>
+                        <p class="section-label">05 — DRIVER STATUS</p>
+                        <h2>Availability</h2>
+                        <p>Tell us whether you are currently accepting rides.</p>
+                    </div>
+                    <span class="section-icon">🟢</span>
+                </div>
+
+                <div class="availability-card">
+
+                    <div>
+                        <h3>Available for Rides</h3>
+                        <p>Enable this when you are ready to receive ride requests.</p>
+                    </div>
+
+                    <label class="switch">
+                        <input type="checkbox" id="driverAvailable">
+                        <span class="switch-slider"></span>
+                    </label>
+
+                </div>
+
+                <!-- Form Buttons -->
+                <div class="form-buttons">
+
+                    <button type="submit" class="primary-btn">
+                        Save Driver Profile
+                    </button>
+
+                    <button type="reset" class="cancel-btn">
+                        Reset Form
+                    </button>
+
+                </div>
+
+                <p id="driverMessage"></p>
+
+            </form>
+
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer>
+        <p>© 2026 PawStop. Made with ❤️ for pets.</p>
+    </footer>
+
+    <script src="js/driver.js"></script>
+
+</body>
+</html>

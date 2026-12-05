@@ -1,0 +1,233 @@
+
+// ==========================================
+// PawStop - Driver Dashboard
+// ==========================================
+
+// Check login status
+const token = localStorage.getItem("pawstopToken");
+const userData = localStorage.getItem("pawstopUser");
+
+if (!token || !userData) {
+    window.location.href = "login.html";
+}
+
+// ==========================================
+// Display Welcome Message
+// ==========================================
+
+try {
+    const user = JSON.parse(userData);
+
+    document.getElementById("welcomeUser").textContent =
+        `Welcome, ${user.fullName}!`;
+
+    document.getElementById("welcomeHeading").textContent =
+        `Welcome back, ${user.fullName}!`;
+
+} catch (error) {
+
+    console.error("Unable to read user information:", error);
+
+    localStorage.removeItem("pawstopToken");
+    localStorage.removeItem("pawstopUser");
+
+    window.location.href = "login.html";
+}
+
+// ==========================================
+// Logout Functionality
+// ==========================================
+
+const logoutBtn = document.getElementById("logoutBtn");
+
+if (logoutBtn) {
+
+    logoutBtn.addEventListener("click", function () {
+
+        localStorage.removeItem("pawstopToken");
+        localStorage.removeItem("pawstopUser");
+
+        window.location.href = "login.html";
+
+    });
+
+}
+
+// ==========================================
+// Load Driver Dashboard Information
+// ==========================================
+
+async function loadDriverDashboard() {
+
+    try {
+
+        const response = await fetch(
+            "http://localhost:5000/api/drivers/profile",
+            {
+                method: "GET",
+
+                headers: {
+                    "Authorization": `Bearer ${token}`
+                }
+            }
+        );
+
+        const result = await response.json();
+
+        if (!response.ok) {
+
+            if (response.status === 404) {
+
+                alert("Please complete your driver profile first.");
+
+                window.location.href = "driver.html";
+
+                return;
+            }
+
+            throw new Error(
+                result.message || "Unable to load driver information."
+            );
+
+        }
+
+        const driver = result.driver;
+
+        // ==========================================
+        // Profile Summary
+        // ==========================================
+
+        document.getElementById("profileStatus").textContent =
+            "Complete";
+
+        document.getElementById("vehicleType").textContent =
+            driver.vehicleType || "-";
+
+        document.getElementById("acceptedAnimals").textContent =
+            driver.acceptedSpecies.join(", ") || "-";
+
+        document.getElementById("emergencyStatus").textContent =
+            driver.emergencyWillingness === "yes"
+                ? "Yes"
+                : driver.emergencyWillingness === "no"
+                    ? "No"
+                    : "Case by case";
+
+        // ==========================================
+        // Driver Profile Details
+        // ==========================================
+
+        document.getElementById("driverName").textContent =
+            driver.fullName || "-";
+
+        document.getElementById("driverPhone").textContent =
+            driver.phone || "-";
+
+        document.getElementById("driverExperience").textContent =
+            driver.experience || "-";
+
+        document.getElementById("driverLicense").textContent =
+            driver.licenseNumber || "-";
+
+        // ==========================================
+        // Vehicle Information
+        // ==========================================
+
+        document.getElementById("vehicleTypeDetail").textContent =
+            driver.vehicleType || "-";
+
+        document.getElementById("vehicleModel").textContent =
+            driver.vehicleModel || "-";
+
+        document.getElementById("registrationNumber").textContent =
+            driver.registrationNumber || "-";
+
+        document.getElementById("availableSeats").textContent =
+            driver.availableSeats ?? "-";
+
+        document.getElementById("petCapacity").textContent =
+            driver.petCapacity ?? "-";
+
+        // ==========================================
+        // Pet Transportation Preferences
+        // ==========================================
+
+        document.getElementById("acceptedSpeciesDetail").textContent =
+            driver.acceptedSpecies.join(", ") || "None selected";
+
+        document.getElementById("acceptedSizes").textContent =
+            driver.acceptedSizes.join(", ") || "None selected";
+
+        // Transportation facilities
+        const facilities = [];
+
+        if (driver.carrierAvailable) {
+            facilities.push("Pet Carrier");
+        }
+
+        if (driver.seatBeltAvailable) {
+            facilities.push("Seat Belt");
+        }
+
+        if (driver.extraSpace) {
+            facilities.push("Extra Space");
+        }
+
+        document.getElementById("facilities").textContent =
+            facilities.length > 0
+                ? facilities.join(", ")
+                : "No facilities selected";
+
+        // ==========================================
+        // Emergency & Rescue Preferences
+        // ==========================================
+
+        const willingness = {
+            yes: "Yes",
+            no: "No",
+            case: "Case by case"
+        };
+
+        document.getElementById("emergencyWillingness").textContent =
+            willingness[driver.emergencyWillingness] || "-";
+
+        document.getElementById("emergencyTypes").textContent =
+            driver.emergencyTypes.length > 0
+                ? driver.emergencyTypes.join(", ")
+                : "None selected";
+
+        document.getElementById("emergencyNotes").textContent =
+            driver.emergencyNotes || "No additional notes";
+
+        // ==========================================
+        // Driver Availability
+        // ==========================================
+
+        const availabilityToggle =
+            document.getElementById("availabilityToggle");
+
+        const availabilityText =
+            document.getElementById("availabilityText");
+
+        availabilityToggle.checked = Boolean(driver.isAvailable);
+
+        availabilityText.textContent = driver.isAvailable
+            ? "Available for rides"
+            : "Currently unavailable";
+
+        console.log("Driver dashboard loaded successfully!", driver);
+
+    } catch (error) {
+
+        console.error("Dashboard loading error:", error);
+
+        alert(error.message || "Unable to load your dashboard.");
+
+    }
+
+}
+
+// Load dashboard
+if (token) {
+    loadDriverDashboard();
+}

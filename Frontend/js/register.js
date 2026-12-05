@@ -1,3 +1,4 @@
+
 const registerForm = document.getElementById("registerForm");
 
 registerForm.addEventListener("submit", async function(event) {
@@ -6,10 +7,18 @@ registerForm.addEventListener("submit", async function(event) {
     const fullName = document.getElementById("fullName").value.trim();
     const email = document.getElementById("email").value.trim();
     const phone = document.getElementById("phone").value.trim();
+    const role = document.getElementById("role").value;
     const password = document.getElementById("password").value;
     const confirmPassword = document.getElementById("confirmPassword").value;
 
     const message = document.getElementById("message");
+
+    // Check account type
+    if (!role) {
+        message.textContent = "Please select an account type.";
+        message.style.color = "red";
+        return;
+    }
 
     const passwordPattern = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/;
 
@@ -42,7 +51,8 @@ registerForm.addEventListener("submit", async function(event) {
                 fullName,
                 email,
                 phone,
-                password
+                password,
+                role
             })
         });
 
@@ -53,6 +63,7 @@ registerForm.addEventListener("submit", async function(event) {
             message.style.color = "green";
 
             registerForm.reset();
+
         } else {
             message.textContent = data.message;
             message.style.color = "red";
