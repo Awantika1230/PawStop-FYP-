@@ -204,16 +204,77 @@ async function loadDriverDashboard() {
         // ==========================================
 
         const availabilityToggle =
-            document.getElementById("availabilityToggle");
+        document.getElementById("availabilityToggle");
 
         const availabilityText =
             document.getElementById("availabilityText");
 
-        availabilityToggle.checked = Boolean(driver.isAvailable);
+        availabilityToggle.checked = Boolean(Number(driver.isAvailable));
 
-        availabilityText.textContent = driver.isAvailable
+        availabilityText.textContent = availabilityToggle.checked
             ? "Available for rides"
             : "Currently unavailable";
+
+        // Save availability when the toggle changes
+        availabilityToggle.addEventListener("change", async function () {
+
+            const newAvailability = availabilityToggle.checked;
+
+            availabilityToggle.disabled = true;
+            availabilityText.textContent = "Updating...";
+
+            try {
+
+                const response = await fetch(
+                    "http://localhost:5000/api/drivers/availability",
+                    {
+                        method: "PATCH",
+                        headers: {
+                            "Content-Type": "application/json",
+                            "Authorization": `Bearer ${token}`
+                        },
+                        body: JSON.stringify({
+                            isAvailable: newAvailability
+                        })
+                    }
+                );
+
+                const result = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(
+                        result.message || "Could not update availability."
+                    );
+                }
+
+                availabilityToggle.checked = result.isAvailable;
+
+                availabilityText.textContent = result.isAvailable
+                    ? "Available for rides"
+                    : "Currently unavailable";
+
+                alert(result.message);
+
+            } catch (error) {
+
+                console.error("Availability update error:", error);
+
+                // Restore the previous status if update fails
+                availabilityToggle.checked = !newAvailability;
+
+                availabilityText.textContent = availabilityToggle.checked
+                    ? "Available for rides"
+                    : "Currently unavailable";
+
+                alert(error.message);
+
+            } finally {
+
+                availabilityToggle.disabled = false;
+
+            }
+
+        });
 
         console.log("Driver dashboard loaded successfully!", driver);
 

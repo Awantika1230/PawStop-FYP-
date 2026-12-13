@@ -170,3 +170,177 @@ form button:hover {
     display: block;
     margin: 0 auto 25px;
 }
+
+
+/* Terms and Agreement Section */
+.agreement-section {
+    margin-top: 18px;
+}
+
+.agreement-label {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    font-size: 13px;
+    line-height: 1.6;
+    font-weight: normal;
+}
+
+.agreement-label input {
+    width: auto;
+    margin-top: 3px;
+}
+
+.agreement-label a {
+    color: #347c47;
+    text-decoration: underline;
+}
+
+/* Terms Popup */
+.terms-modal[hidden] {
+    display: none !important;
+}
+
+.terms-modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.65);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    z-index: 1000;
+}
+
+.terms-content {
+    background: white;
+    width: 100%;
+    max-width: 650px;
+    max-height: 90vh;
+    padding: 25px;
+    border-radius: 14px;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 10px 35px rgba(0, 0, 0, 0.2);
+}
+
+.terms-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 12px;
+}
+
+.terms-header h2 {
+    color: #245b35;
+    font-size: 22px;
+}
+
+.close-terms {
+    background: none;
+    border: none;
+    color: #555;
+    font-size: 30px;
+    cursor: pointer;
+}
+
+.terms-intro {
+    color: #647268;
+    font-size: 14px;
+    margin-bottom: 15px;
+    line-height: 1.6;
+}
+
+.terms-scroll {
+    overflow-y: auto;
+    border: 1px solid #dce7dc;
+    border-radius: 8px;
+    padding: 18px;
+    max-height: 48vh;
+    line-height: 1.7;
+}
+
+.terms-scroll h3 {
+    color: #245b35;
+    font-size: 16px;
+    margin: 15px 0 8px;
+}
+
+.terms-scroll h3:first-child {
+    margin-top: 0;
+}
+
+.terms-scroll p,
+.terms-scroll li {
+    font-size: 13px;
+    color: #45564a;
+    margin-bottom: 8px;
+}
+
+.terms-scroll ul {
+    padding-left: 22px;
+}
+
+.terms-version {
+    font-weight: bold;
+    margin-top: 20px;
+}
+
+.scroll-instruction {
+    font-size: 12px;
+    color: #718075;
+    margin: 12px 0;
+}
+
+.terms-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-top: 8px;
+}
+
+.terms-actions button {
+    padding: 11px 18px;
+    border: none;
+    border-radius: 7px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.decline-button {
+    background: #eeeeee;
+    color: #333;
+}
+
+.agree-button {
+    background: #347c47;
+    color: white;
+}
+
+.agree-button:disabled {
+    background: #a5b6a8;
+    cursor: not-allowed;
+}
+
+@media (max-width: 600px) {
+    .terms-content {
+        padding: 18px;
+    }
+
+    .terms-header h2 {
+        font-size: 18px;
+    }
+
+    .terms-scroll {
+        max-height: 45vh;
+    }
+
+    .terms-actions {
+        flex-direction: column-reverse;
+    }
+
+    .terms-actions button {
+        width: 100%;
+    }
+}

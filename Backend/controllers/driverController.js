@@ -1,5 +1,22 @@
-
 const db = require('../config/db');
+const { createNotification } = require('./notificationController');
+
+// Send a notification without interrupting driver profile operations
+const sendDriverNotification = async (userId, title, message) => {
+    try {
+        await createNotification(
+            userId,
+            title,
+            message,
+            'system'
+        );
+
+        console.log('Driver notification created successfully.');
+
+    } catch (error) {
+        console.error('Driver notification error:', error);
+    }
+};
 
 // ==========================================
 // Save Driver Profile
@@ -223,9 +240,15 @@ const saveDriverProfile = (req, res) => {
                                         });
                                     }
 
-                                    res.status(201).json({
-                                        message: 'Driver profile saved successfully!',
-                                        driverId: driverId
+                                    sendDriverNotification(
+                                        userId,
+                                        'Driver Profile Created! 🐾',
+                                        'Your driver profile and vehicle information have been successfully registered with PawStop.'
+                                    ).then(() => {
+                                        res.status(201).json({
+                                            message: 'Driver profile saved successfully!',
+                                            driverId: driverId
+                                        });
                                     });
 
                                 });
@@ -587,9 +610,15 @@ const updateDriverProfile = (req, res) => {
                                             });
                                         }
 
-                                        res.status(200).json({
-                                            message: 'Driver profile updated successfully!',
-                                            driverId: driverId
+                                        sendDriverNotification(
+                                            userId,
+                                            'Driver Profile Updated! ✏️',
+                                            'Your driver profile and vehicle information have been updated successfully.'
+                                        ).then(() => {
+                                            res.status(200).json({
+                                                message: 'Driver profile updated successfully!',
+                                                driverId: driverId
+                                            });
                                         });
 
                                     });
@@ -609,11 +638,102 @@ const updateDriverProfile = (req, res) => {
 
 };
 
+// ==========================================
+// Update Driver Availability
+// ==========================================
+
+const updateDriverAvailability = (req, res) => {
+
+    const userId = req.user.userId;
+    const { isAvailable } = req.body;
+
+    // Validate availability value
+    if (typeof isAvailable !== 'boolean') {
+        return res.status(400).json({
+            message: 'Please provide a valid availability status.'
+        });
+    }
+
+    // Check current driver availability
+    const findDriverSql = `
+        SELECT is_available
+        FROM drivers
+        WHERE user_id = ?
+    `;
+
+    db.query(findDriverSql, [userId], (findError, results) => {
+
+        if (findError) {
+            console.error('Availability lookup error:', findError);
+
+            return res.status(500).json({
+                message: 'Could not retrieve driver availability.'
+            });
+        }
+
+        if (results.length === 0) {
+            return res.status(404).json({
+                message: 'Driver profile not found.'
+            });
+        }
+
+        const newStatus = isAvailable ? 1 : 0;
+        const currentStatus = Number(results[0].is_available);
+
+        // Do not create duplicate notifications
+        if (currentStatus === newStatus) {
+            return res.status(200).json({
+                message: 'Your availability has not changed.',
+                isAvailable: Boolean(currentStatus)
+            });
+        }
+
+        // Update availability
+        const updateSql = `
+            UPDATE drivers
+            SET is_available = ?
+            WHERE user_id = ?
+        `;
+
+        db.query(updateSql, [newStatus, userId], (updateError) => {
+
+            if (updateError) {
+                console.error('Availability update error:', updateError);
+
+                return res.status(500).json({
+                    message: 'Could not update your availability.'
+                });
+            }
+
+            const title = newStatus
+                ? 'You are now Available! 🐾'
+                : 'You are now Unavailable';
+
+            const message = newStatus
+                ? 'Your PawStop driver status is now Available. You can receive suitable ride requests.'
+                : 'Your PawStop driver status is now Unavailable. You will not receive new ride requests while unavailable.';
+
+            sendDriverNotification(userId, title, message).then(() => {
+
+                res.status(200).json({
+                    message: 'Availability updated successfully!',
+                    isAvailable: Boolean(newStatus)
+                });
+
+            });
+
+        });
+
+    });
+
+};
+
 // Export controller functions
 module.exports = {
     saveDriverProfile,
     getDriverProfile,
-    updateDriverProfile
+    updateDriverProfile,
+    updateDriverAvailability
 };
 
 

@@ -5,7 +5,8 @@ const router = express.Router();
 const {
     saveDriverProfile,
     getDriverProfile,
-    updateDriverProfile
+    updateDriverProfile,
+    updateDriverAvailability
 } = require('../controllers/driverController');
 
 const {
@@ -35,6 +36,14 @@ router.put(
     verifyToken,
     authorizeRole('driver'),
     updateDriverProfile
+);
+
+// Update driver availability
+router.patch(
+    '/availability',
+    verifyToken,
+    authorizeRole('driver'),
+    updateDriverAvailability
 );
 
 module.exports = router;

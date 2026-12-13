@@ -22,9 +22,55 @@
         </nav>
 
         <div class="user-section">
-            <span id="welcomeUser">Welcome!</span>
-            <button id="logoutBtn">Logout</button>
+        <span id="welcomeUser">Welcome!</span>
+
+        <!-- Notification Bell -->
+        <div class="notification-wrapper">
+
+            <button
+                type="button"
+                id="notificationBell"
+                class="notification-bell"
+                aria-label="Notifications"
+                aria-expanded="false"
+            >
+                🔔
+                <span
+                    id="notificationCount"
+                    class="notification-count"
+                    hidden
+                >0</span>
+            </button>
+
+            <!-- Notification Dropdown -->
+            <div
+                id="notificationPanel"
+                class="notification-panel"
+                hidden
+            >
+                <div class="notification-header">
+                    <h3>Notifications</h3>
+
+                    <button
+                        type="button"
+                        id="markAllReadBtn"
+                    >
+                        Mark all as read
+                    </button>
+                </div>
+
+                <div
+                    id="notificationList"
+                    class="notification-list"
+                >
+                    <p>Loading notifications...</p>
+                </div>
+            </div>
+
         </div>
+
+        <button id="logoutBtn">Logout</button>
+    </div>
     </header>
 
     <!-- Main Content -->
@@ -37,7 +83,7 @@
                 <p>Manage your pets' profiles and transportation details.</p>
             </div>
 
-            <button id="addPetBtn" class="primary-btn">
+            <button id="addPetBtn" class="primary-btn" type="button">
                 + Add New Pet
             </button>
         </section>
@@ -47,20 +93,23 @@
             <p id="petsLoading">Loading your pets...</p>
         </section>
 
-
-        <!-- Add Pet Form -->
+        <!-- Add / Edit Pet Form -->
         <section class="form-section" id="petFormSection" hidden>
 
             <h2>Add a New Pet 🐾</h2>
 
-            <form id="petForm">
+            <form id="petForm" enctype="multipart/form-data">
 
                 <div class="form-grid">
 
                     <div class="form-group">
                         <label for="petName">Pet Name *</label>
-                        <input type="text" id="petName"
-                               placeholder="Enter pet name" required>
+                        <input
+                            type="text"
+                            id="petName"
+                            placeholder="Enter pet name"
+                            required
+                        >
                     </div>
 
                     <div class="form-group">
@@ -77,22 +126,35 @@
 
                     <div class="form-group">
                         <label for="breed">Breed</label>
-                        <input type="text" id="breed"
-                               placeholder="Enter breed">
+                        <input
+                            type="text"
+                            id="breed"
+                            placeholder="Enter breed"
+                        >
                     </div>
 
                     <div class="form-group">
                         <label for="age">Age (years)</label>
-                        <input type="number" id="age"
-                               min="0" max="100" step="0.1"
-                               placeholder="e.g. 2">
+                        <input
+                            type="number"
+                            id="age"
+                            min="0"
+                            max="100"
+                            step="0.1"
+                            placeholder="e.g. 2"
+                        >
                     </div>
 
                     <div class="form-group">
                         <label for="weight">Weight (kg)</label>
-                        <input type="number" id="weight"
-                               min="0.01" max="999.99" step="0.01"
-                               placeholder="e.g. 5">
+                        <input
+                            type="number"
+                            id="weight"
+                            min="0.01"
+                            max="999.99"
+                            step="0.01"
+                            placeholder="e.g. 5"
+                        >
                     </div>
 
                     <div class="form-group">
@@ -105,25 +167,63 @@
                         </select>
                     </div>
 
+                    <!-- Pet Picture Upload -->
+                    <div class="form-group full-width">
+                        <label for="petImage">Pet Picture</label>
+
+                        <input
+                            type="file"
+                            id="petImage"
+                            name="petImage"
+                            accept="image/jpeg,image/png,image/webp"
+                        >
+
+                        <small>
+                            Upload a JPG, PNG or WEBP picture. Maximum size: 5 MB.
+                        </small>
+
+                        <!-- Image Preview -->
+                        <div id="petImagePreviewContainer" hidden>
+                            <p id="petImagePreviewLabel">Image Preview</p>
+
+                            <img
+                                id="petImagePreview"
+                                src=""
+                                alt="Pet picture preview"
+                                hidden
+                            >
+
+                            <p id="petImagePreviewMessage"></p>
+                        </div>
+                    </div>
+
                     <div class="form-group full-width">
                         <label for="requirements">
                             Special Transportation Requirements
                         </label>
-                        <textarea id="requirements"
-                            placeholder="Does your pet need a carrier, special handling or extra space?"></textarea>
+
+                        <textarea
+                            id="requirements"
+                            placeholder="Does your pet need a carrier, special handling or extra space?"
+                        ></textarea>
                     </div>
 
                 </div>
 
                 <div class="form-buttons">
+
                     <button type="submit" class="primary-btn">
                         Save Pet
                     </button>
 
-                    <button type="button" id="cancelPetBtn"
-                            class="cancel-btn">
+                    <button
+                        type="button"
+                        id="cancelPetBtn"
+                        class="cancel-btn"
+                    >
                         Cancel
                     </button>
+
                 </div>
 
             </form>
@@ -135,6 +235,7 @@
         <p>© 2026 PawStop. Made with ❤️ for pets.</p>
     </footer>
 
+    <script src="js/notifications.js"></script>
     <script src="js/pets.js"></script>
 
 </body>

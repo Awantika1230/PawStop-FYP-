@@ -3,15 +3,33 @@ const db = require('../config/db');
 const bcrypt = require('bcrypt');
 const jwt = require('jsonwebtoken');
 
+const connection = db.promise();
+
 // User Registration
 const registerUser = async (req, res) => {
+    let transactionStarted = false;
+
     try {
-        const { fullName, email, phone, password, role } = req.body;
+        const {
+            fullName,
+            email,
+            phone,
+            password,
+            role,
+            termsAccepted
+        } = req.body;
 
         // Validate required fields
         if (!fullName || !email || !phone || !password || !role) {
             return res.status(400).json({
                 message: 'Please fill in all required fields.'
+            });
+        }
+
+        // Agreement must be accepted
+        if (termsAccepted !== true) {
+            return res.status(400).json({
+                message: 'Please accept the Guidelines and Terms & Agreement.'
             });
         }
 
@@ -24,10 +42,22 @@ const registerUser = async (req, res) => {
             });
         }
 
+        // Validate password on the backend too
+        const passwordPattern =
+            /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/;
+
+        if (!passwordPattern.test(password)) {
+            return res.status(400).json({
+                message: 'Password does not meet the security requirements.'
+            });
+        }
+
+        const normalizedEmail = email.trim().toLowerCase();
+
         // Check whether email already exists
-        const [existingUsers] = await db.promise().execute(
+        const [existingUsers] = await connection.execute(
             'SELECT user_id FROM users WHERE email = ?',
-            [email]
+            [normalizedEmail]
         );
 
         if (existingUsers.length > 0) {
@@ -36,22 +66,80 @@ const registerUser = async (req, res) => {
             });
         }
 
+        // Find selected role in roles table
+        const [roleRows] = await connection.execute(
+            'SELECT role_id FROM roles WHERE role_name = ?',
+            [role]
+        );
+
+        if (roleRows.length === 0) {
+            return res.status(400).json({
+                message: 'Selected role does not exist.'
+            });
+        }
+
+        const roleId = roleRows[0].role_id;
+
         // Hash password
         const hashedPassword = await bcrypt.hash(password, 10);
 
-        // Save user with selected role
-        await db.promise().execute(
-            `INSERT INTO users (full_name, email, phone, password, role)
-             VALUES (?, ?, ?, ?, ?)`,
-            [fullName, email, phone, hashedPassword, role]
+        // Start database transaction
+        await connection.beginTransaction();
+        transactionStarted = true;
+
+        // 1. Create user
+        const [userResult] = await connection.execute(
+            `INSERT INTO users
+            (full_name, email, phone, password, role)
+            VALUES (?, ?, ?, ?, ?)`,
+            [
+                fullName.trim(),
+                normalizedEmail,
+                phone.trim(),
+                hashedPassword,
+                role
+            ]
         );
+
+        const newUserId = userResult.insertId;
+
+        // 2. Assign role through user_roles
+        await connection.execute(
+            `INSERT INTO user_roles (user_id, role_id)
+             VALUES (?, ?)`,
+            [newUserId, roleId]
+        );
+
+        // 3. Record Terms & Agreement acceptance
+        await connection.execute(
+            `INSERT INTO terms_acceptances
+            (user_id, agreement_version)
+            VALUES (?, ?)`,
+            [newUserId, '1.0']
+        );
+
+        // Save all three operations together
+        await connection.commit();
+        transactionStarted = false;
 
         return res.status(201).json({
             message: 'Registration successful! Welcome to PawStop.'
         });
 
     } catch (error) {
+
+        // Undo incomplete registration
+        if (transactionStarted) {
+            await connection.rollback();
+        }
+
         console.error('Registration error:', error);
+
+        if (error.code === 'ER_DUP_ENTRY') {
+            return res.status(409).json({
+                message: 'This email or agreement record already exists.'
+            });
+        }
 
         return res.status(500).json({
             message: 'Something went wrong during registration.'
@@ -70,9 +158,21 @@ const loginUser = async (req, res) => {
             });
         }
 
-        const [users] = await db.promise().execute(
-            'SELECT * FROM users WHERE email = ?',
-            [email]
+        // Get user and assigned role from the role tables
+        const [users] = await connection.execute(
+            `SELECT
+                u.user_id,
+                u.full_name,
+                u.email,
+                u.phone,
+                u.password,
+                COALESCE(r.role_name, u.role) AS assigned_role
+             FROM users u
+             LEFT JOIN user_roles ur ON u.user_id = ur.user_id
+             LEFT JOIN roles r ON ur.role_id = r.role_id
+             WHERE u.email = ?
+             LIMIT 1`,
+            [email.trim().toLowerCase()]
         );
 
         if (users.length === 0) {
@@ -98,7 +198,7 @@ const loginUser = async (req, res) => {
             {
                 userId: user.user_id,
                 email: user.email,
-                role: user.role
+                role: user.assigned_role
             },
             process.env.JWT_SECRET,
             { expiresIn: '1d' }
@@ -112,7 +212,7 @@ const loginUser = async (req, res) => {
                 fullName: user.full_name,
                 email: user.email,
                 phone: user.phone,
-                role: user.role
+                role: user.assigned_role
             }
         });
 

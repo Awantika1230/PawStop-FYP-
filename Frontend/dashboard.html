@@ -20,10 +20,66 @@
             <a href="ride-history.html">Ride History</a>
         </nav>
 
-        <div class="user-section">
+        <!-- <div class="user-section">
             <span id="welcomeUser">Welcome!</span>
             <button id="logoutBtn">Logout</button>
+        </div> -->
+
+
+        <div class="user-section">
+            <span id="welcomeUser">Welcome!</span>
+
+            <!-- Notification Bell -->
+        <div class="notification-wrapper">
+
+            <button
+                type="button"
+                id="notificationBell"
+                class="notification-bell"
+                aria-label="Notifications"
+                aria-expanded="false"
+            >
+                🔔
+                <span
+                    id="notificationCount"
+                    class="notification-count"
+                    hidden
+                >0</span>
+            </button>
+
+            <!-- Notification Dropdown -->
+            <div
+                id="notificationPanel"
+                class="notification-panel"
+                hidden
+            >
+                <div class="notification-header">
+                    <h3>Notifications</h3>
+
+                    <button
+                        type="button"
+                        id="markAllReadBtn"
+                    >
+                        Mark all as read
+                    </button>
+                </div>
+
+                <div
+                    id="notificationList"
+                    class="notification-list"
+                >
+                    <p>Loading notifications...</p>
+                </div>
+            </div>
+
         </div>
+
+        <button id="logoutBtn">Logout</button>
+    </div>
+
+            <button id="logoutBtn">Logout</button>
+        </div>
+
     </header>
 
     <!-- Main Content -->
@@ -70,17 +126,15 @@
         <!-- Pet Section -->
         <section class="pets-section">
             <div class="section-heading">
-                <h2>My Pets</h2>
+                <h2>My Pets 🐾</h2>
                 <a href="pets.html">View all →</a>
             </div>
 
-            <div class="empty-state">
-                <span>🐾</span>
-                <h3>Your pet's profile will appear here!</h3>
-                <p>Add your pet to make booking rides easier.</p>
-                <a href="pets.html" class="primary-btn">+ Add Your Pet</a>
+            <div class="dashboard-pets-grid" id="dashboardPets">
+                <p>Loading your pets...</p>
             </div>
         </section>
+
 
         <!-- Ride History -->
         <section class="history-section">
@@ -98,7 +152,8 @@
         <p>© 2026 PawStop. Made with ❤️ for pets.</p>
     </footer>
 
-    <script src="js/dashboard.js"></script>
+    <script src="js/notifications.js"></script>
+    <script src="js/pets.js"></script>
 
 </body>
 </html>

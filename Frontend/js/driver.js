@@ -46,6 +46,94 @@ if (logoutBtn) {
     });
 }
 
+
+// ==========================================
+// Multi-select Dropdown Display
+// ==========================================
+
+function updateMultiSelectSummary(dropdownId, summaryId, checkboxName, defaultText) {
+
+    const dropdown = document.getElementById(dropdownId);
+    const summary = document.getElementById(summaryId);
+
+    if (!dropdown || !summary) return;
+
+    const checkboxes = dropdown.querySelectorAll(
+        `input[name="${checkboxName}"]:checked`
+    );
+
+    const selectedValues = Array.from(checkboxes).map(input => {
+        return input.parentElement.textContent.trim();
+    });
+
+    summary.textContent = selectedValues.length > 0
+        ? selectedValues.join(", ")
+        : defaultText;
+}
+
+// Update dropdown headings whenever an option changes
+function setupMultiSelectDropdowns() {
+
+    const dropdownSettings = [
+        {
+            dropdown: "speciesDropdown",
+            summary: "speciesSummary",
+            name: "species",
+            placeholder: "Choose animal species"
+        },
+        {
+            dropdown: "sizesDropdown",
+            summary: "sizesSummary",
+            name: "petSizes",
+            placeholder: "Choose pet sizes"
+        },
+        {
+            dropdown: "emergencyDropdown",
+            summary: "emergencySummary",
+            name: "emergencyTypes",
+            placeholder: "Choose emergency ride types"
+        }
+    ];
+
+    dropdownSettings.forEach(item => {
+
+        const dropdown = document.getElementById(item.dropdown);
+
+        if (!dropdown) return;
+
+        dropdown.querySelectorAll('input[type="checkbox"]').forEach(input => {
+
+            input.addEventListener("change", () => {
+
+                updateMultiSelectSummary(
+                    item.dropdown,
+                    item.summary,
+                    item.name,
+                    item.placeholder
+                );
+
+            });
+
+        });
+
+    });
+
+    // Display the initial selections
+    dropdownSettings.forEach(item => {
+
+        updateMultiSelectSummary(
+            item.dropdown,
+            item.summary,
+            item.name,
+            item.placeholder
+        );
+
+    });
+}
+
+setupMultiSelectDropdowns();
+
+
 // ==========================================
 // Driver Form
 // ==========================================
@@ -369,6 +457,28 @@ async function loadDriverProfile() {
         // Driver availability
         document.getElementById("driverAvailable").checked =
             Boolean(driver.isAvailable);
+
+        // Refresh multi-select dropdown headings
+        updateMultiSelectSummary(
+            "speciesDropdown",
+            "speciesSummary",
+            "species",
+            "Choose animal species"
+        );
+
+        updateMultiSelectSummary(
+            "sizesDropdown",
+            "sizesSummary",
+            "petSizes",
+            "Choose pet sizes"
+        );
+
+        updateMultiSelectSummary(
+            "emergencyDropdown",
+            "emergencySummary",
+            "emergencyTypes",
+            "Choose emergency ride types"
+        );
 
         console.log("Existing driver profile loaded:", driver);
 
