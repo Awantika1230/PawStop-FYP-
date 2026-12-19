@@ -457,3 +457,153 @@ footer {
         width: auto;
     }
 }
+
+
+
+/* ==============================
+   ACCOUNT SETTINGS
+============================== */
+
+.account-settings-section {
+    margin: 40px 0;
+}
+
+.account-settings-section h2 {
+    margin-bottom: 18px;
+}
+
+.account-settings-card {
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    padding: 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+.account-settings-card h3 {
+    margin-bottom: 8px;
+}
+
+.account-settings-card p {
+    color: #666;
+    line-height: 1.6;
+}
+
+#deactivateAccountBtn {
+    background: #dc3545;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    padding: 12px 18px;
+    cursor: pointer;
+    font-weight: bold;
+    flex-shrink: 0;
+}
+
+#deactivateAccountBtn:hover {
+    background: #b02a37;
+}
+
+/* Deactivation popup */
+
+.deactivate-modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.65);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    z-index: 10000;
+}
+
+.deactivate-modal[hidden] {
+    display: none !important;
+}
+
+.deactivate-modal-content {
+    background: white;
+    width: 100%;
+    max-width: 500px;
+    padding: 28px;
+    border-radius: 12px;
+    box-shadow: 0 5px 25px rgba(0, 0, 0, 0.2);
+}
+
+.deactivate-modal-content h2 {
+    color: #b02a37;
+    margin-bottom: 15px;
+}
+
+.deactivate-modal-content p,
+.deactivate-modal-content li {
+    line-height: 1.6;
+    color: #555;
+}
+
+.deactivate-modal-content ul {
+    padding-left: 22px;
+    margin: 15px 0;
+}
+
+.deactivate-warning {
+    font-weight: bold;
+    color: #b02a37 !important;
+}
+
+.deactivate-modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-top: 22px;
+}
+
+.deactivate-modal-actions button {
+    padding: 11px 18px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+#cancelDeactivation {
+    background: #e5e7eb;
+    color: #333;
+}
+
+#confirmDeactivation {
+    background: #dc3545;
+    color: white;
+}
+
+#confirmDeactivation:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+#deactivateMessage {
+    margin-top: 12px;
+}
+
+@media (max-width: 600px) {
+    .account-settings-card {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    #deactivateAccountBtn {
+        width: 100%;
+    }
+
+    .deactivate-modal-actions {
+        flex-direction: column;
+    }
+
+    .deactivate-modal-actions button {
+        width: 100%;
+    }
+}

@@ -1,15 +1,31 @@
 const express = require('express');
 const router = express.Router();
 
-const { registerUser, loginUser } = require('../controllers/authControllers');
+const {
+    registerUser,
+    loginUser,
+    acceptCurrentTerms
+} = require('../controllers/authControllers');
 
 const { verifyToken, authorizeRole } = require('../middleware/authMiddleware');
+
+const {
+    deactivateAccount
+} = require('../controllers/accountController');
 
 // Registration route
 router.post('/register', registerUser);
 
 // Login route
 router.post('/login', loginUser);
+
+
+// Accept updated Terms & Agreement 
+router.post('/accept-terms', verifyToken, acceptCurrentTerms);
+
+// Deactivate account route
+router.post('/deactivate', verifyToken, deactivateAccount);
+
 
 // Protected profile route
 router.get('/profile', verifyToken, (req, res) => {

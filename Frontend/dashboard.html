@@ -74,11 +74,8 @@
 
         </div>
 
-        <button id="logoutBtn">Logout</button>
+                <button id="logoutBtn">Logout</button>
     </div>
-
-            <button id="logoutBtn">Logout</button>
-        </div>
 
     </header>
 
@@ -146,6 +143,72 @@
             </div>
         </section>
 
+
+        <!-- Account Settings -->
+        <section class="account-settings-section">
+
+            <h2>Account Settings ⚙️</h2>
+
+            <div class="account-settings-card">
+                <div>
+                    <h3>Deactivate Account</h3>
+
+                    <p>
+                        If you no longer wish to use PawStop,
+                        you can request account deactivation.
+                        Your existing pet profiles and other records
+                        will be preserved.
+                    </p>
+                </div>
+
+                <button type="button" id="deactivateAccountBtn">
+                    Deactivate My Account
+                </button>
+            </div>
+
+        </section>
+
+        <!-- Deactivation Confirmation Popup -->
+        <div id="deactivateModal" class="deactivate-modal" hidden>
+
+            <div class="deactivate-modal-content">
+
+                <h2>Deactivate Your Account?</h2>
+
+                <p>
+                    Are you sure you want to deactivate your PawStop account?
+                </p>
+
+                <ul>
+                    <li>You will no longer be able to log in.</li>
+                    <li>Your pet profiles and existing records will be preserved.</li>
+                    <li>You will need an authorised administrator to reactivate your account.</li>
+                    <li>Please ensure you have addressed any ongoing ride responsibilities.</li>
+                </ul>
+
+                <p class="deactivate-warning">
+                    This action will disable your account.
+                </p>
+
+                <div class="deactivate-modal-actions">
+
+                    <button type="button" id="cancelDeactivation">
+                        Cancel
+                    </button>
+
+                    <button type="button" id="confirmDeactivation">
+                        Yes, Deactivate
+                    </button>
+
+                </div>
+
+                <p id="deactivateMessage" role="status"></p>
+
+            </div>
+
+        </div>
+
+
     </main>
 
     <footer>
@@ -153,7 +216,7 @@
     </footer>
 
     <script src="js/notifications.js"></script>
-    <script src="js/pets.js"></script>
+    <script src="js/dashboard.js"></script>
 
 </body>
 </html>

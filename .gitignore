@@ -3,3 +3,6 @@ Backend/.env
 # Uploaded pet images
 Backend/uploads/pets/*
 !Backend/uploads/pets/.gitkeep
+
+# Local HTTPS certificates
+Backend/certificates/

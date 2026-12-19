@@ -1,7 +1,7 @@
 
 // API configuration
-const API_URL = "http://localhost:5000/api/pets";
-const SERVER_URL = "http://localhost:5000";
+const API_URL = "https://localhost:5000/api/pets";
+const SERVER_URL = "https://localhost:5000";
 
 // Check whether the user is logged in
 const token = localStorage.getItem("pawstopToken");

@@ -1,7 +1,7 @@
 
-const API_URL = "http://localhost:5000/api/pets";
-const NOTIFICATION_API = "http://localhost:5000/api/notifications";
-const SERVER_URL = "http://localhost:5000";
+const API_URL = "https://localhost:5000/api/pets";
+
+const SERVER_URL = "https://localhost:5000";
 
 // Check login
 const token = localStorage.getItem("pawstopToken");
@@ -175,4 +175,116 @@ async function loadDashboardPets() {
 // -----------------------------
 
 loadDashboardPets();
-loadNotifications();
+
+// Load notifications safely
+if (typeof loadNotifications === "function") {
+    loadNotifications();
+} else {
+    console.error("loadNotifications() function is not available.");
+}
+
+
+// -----------------------------
+// ACCOUNT DEACTIVATION
+// -----------------------------
+
+const deactivateAccountBtn =
+    document.getElementById("deactivateAccountBtn");
+
+const deactivateModal =
+    document.getElementById("deactivateModal");
+
+const cancelDeactivation =
+    document.getElementById("cancelDeactivation");
+
+const confirmDeactivation =
+    document.getElementById("confirmDeactivation");
+
+const deactivateMessage =
+    document.getElementById("deactivateMessage");
+
+// Open confirmation popup
+if (deactivateAccountBtn) {
+
+    deactivateAccountBtn.addEventListener("click", function () {
+
+        deactivateModal.hidden = false;
+        deactivateMessage.textContent = "";
+        confirmDeactivation.disabled = false;
+        confirmDeactivation.textContent = "Yes, Deactivate";
+
+    });
+}
+
+// Cancel deactivation
+if (cancelDeactivation) {
+
+    cancelDeactivation.addEventListener("click", function () {
+
+        deactivateModal.hidden = true;
+
+    });
+}
+
+// Confirm account deactivation
+if (confirmDeactivation) {
+
+    confirmDeactivation.addEventListener("click", async function () {
+
+        try {
+
+            confirmDeactivation.disabled = true;
+            confirmDeactivation.textContent = "Deactivating...";
+
+            deactivateMessage.textContent =
+                "Please wait while your account is deactivated.";
+
+            deactivateMessage.style.color = "blue";
+
+            const response = await fetch(
+                `${SERVER_URL}/api/auth/deactivate`,
+                {
+                    method: "POST",
+                    headers: {
+                        Authorization: `Bearer ${token}`
+                    }
+                }
+            );
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(
+                    data.message || "Unable to deactivate account."
+                );
+            }
+
+            deactivateMessage.textContent = data.message;
+            deactivateMessage.style.color = "green";
+
+            // Remove saved login information
+            localStorage.removeItem("pawstopToken");
+            localStorage.removeItem("pawstopUser");
+
+            // Redirect to login page
+            setTimeout(function () {
+
+                window.location.href = "login.html";
+
+            }, 1800);
+
+        } catch (error) {
+
+            console.error("Deactivation error:", error);
+
+            deactivateMessage.textContent = error.message;
+            deactivateMessage.style.color = "red";
+
+            confirmDeactivation.disabled = false;
+            confirmDeactivation.textContent = "Yes, Deactivate";
+
+        }
+
+    });
+
+}

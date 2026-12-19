@@ -5,7 +5,12 @@ const jwt = require('jsonwebtoken');
 
 const connection = db.promise();
 
-// User Registration
+const CURRENT_AGREEMENT_VERSION = '1.1';
+
+// -----------------------------
+// USER REGISTRATION
+// -----------------------------
+
 const registerUser = async (req, res) => {
     let transactionStarted = false;
 
@@ -42,7 +47,7 @@ const registerUser = async (req, res) => {
             });
         }
 
-        // Validate password on the backend too
+        // Validate password
         const passwordPattern =
             /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/;
 
@@ -66,7 +71,7 @@ const registerUser = async (req, res) => {
             });
         }
 
-        // Find selected role in roles table
+        // Find selected role
         const [roleRows] = await connection.execute(
             'SELECT role_id FROM roles WHERE role_name = ?',
             [role]
@@ -83,7 +88,7 @@ const registerUser = async (req, res) => {
         // Hash password
         const hashedPassword = await bcrypt.hash(password, 10);
 
-        // Start database transaction
+        // Start transaction
         await connection.beginTransaction();
         transactionStarted = true;
 
@@ -103,7 +108,7 @@ const registerUser = async (req, res) => {
 
         const newUserId = userResult.insertId;
 
-        // 2. Assign role through user_roles
+        // 2. Assign role
         await connection.execute(
             `INSERT INTO user_roles (user_id, role_id)
              VALUES (?, ?)`,
@@ -115,10 +120,10 @@ const registerUser = async (req, res) => {
             `INSERT INTO terms_acceptances
             (user_id, agreement_version)
             VALUES (?, ?)`,
-            [newUserId, '1.0']
+            [newUserId, CURRENT_AGREEMENT_VERSION]
         );
 
-        // Save all three operations together
+        // Commit transaction
         await connection.commit();
         transactionStarted = false;
 
@@ -128,7 +133,6 @@ const registerUser = async (req, res) => {
 
     } catch (error) {
 
-        // Undo incomplete registration
         if (transactionStarted) {
             await connection.rollback();
         }
@@ -147,7 +151,11 @@ const registerUser = async (req, res) => {
     }
 };
 
-// User Login
+
+// -----------------------------
+// USER LOGIN
+// -----------------------------
+
 const loginUser = async (req, res) => {
     try {
         const { email, password } = req.body;
@@ -158,7 +166,7 @@ const loginUser = async (req, res) => {
             });
         }
 
-        // Get user and assigned role from the role tables
+        // Get user, account status and assigned role
         const [users] = await connection.execute(
             `SELECT
                 u.user_id,
@@ -166,15 +174,26 @@ const loginUser = async (req, res) => {
                 u.email,
                 u.phone,
                 u.password,
-                COALESCE(r.role_name, u.role) AS assigned_role
-             FROM users u
-             LEFT JOIN user_roles ur ON u.user_id = ur.user_id
-             LEFT JOIN roles r ON ur.role_id = r.role_id
-             WHERE u.email = ?
-             LIMIT 1`,
-            [email.trim().toLowerCase()]
+                u.is_active,
+                COALESCE(r.role_name, u.role) AS assigned_role,
+                EXISTS (
+                    SELECT 1
+                    FROM terms_acceptances ta
+                    WHERE ta.user_id = u.user_id
+                    AND ta.agreement_version = ?
+                ) AS has_accepted_current_terms
+            FROM users u
+            LEFT JOIN user_roles ur ON u.user_id = ur.user_id
+            LEFT JOIN roles r ON ur.role_id = r.role_id
+            WHERE u.email = ?
+            LIMIT 1`,
+            [
+                CURRENT_AGREEMENT_VERSION,
+                email.trim().toLowerCase()
+            ]
         );
 
+        // Check whether user exists
         if (users.length === 0) {
             return res.status(401).json({
                 message: 'Invalid email or password.'
@@ -183,6 +202,14 @@ const loginUser = async (req, res) => {
 
         const user = users[0];
 
+        // IMPORTANT: Reject deactivated accounts
+        if (Number(user.is_active) !== 1) {
+            return res.status(403).json({
+                message: 'Your PawStop account is deactivated. Please contact the administrator for reactivation.'
+            });
+        }
+
+        // Check password
         const isPasswordValid = await bcrypt.compare(
             password,
             user.password
@@ -194,6 +221,7 @@ const loginUser = async (req, res) => {
             });
         }
 
+        // Generate JWT
         const token = jwt.sign(
             {
                 userId: user.user_id,
@@ -207,6 +235,11 @@ const loginUser = async (req, res) => {
         return res.status(200).json({
             message: 'Login successful! Welcome back to PawStop.',
             token,
+
+            requiresAgreement: !Boolean(
+                user.has_accepted_current_terms
+            ),
+
             user: {
                 userId: user.user_id,
                 fullName: user.full_name,
@@ -217,6 +250,7 @@ const loginUser = async (req, res) => {
         });
 
     } catch (error) {
+
         console.error('Login error:', error);
 
         return res.status(500).json({
@@ -225,4 +259,55 @@ const loginUser = async (req, res) => {
     }
 };
 
-module.exports = { registerUser, loginUser };
+
+// -----------------------------
+// ACCEPT CURRENT TERMS & AGREEMENT
+// -----------------------------
+
+const acceptCurrentTerms = async (req, res) => {
+    try {
+        const userId = req.user.userId;
+
+        // Check existing acceptance
+        const [existingAcceptance] = await connection.execute(
+            `SELECT terms_acceptance_id
+             FROM terms_acceptances
+             WHERE user_id = ?
+             AND agreement_version = ?`,
+            [userId, CURRENT_AGREEMENT_VERSION]
+        );
+
+        if (existingAcceptance.length === 0) {
+            await connection.execute(
+                `INSERT INTO terms_acceptances
+                 (user_id, agreement_version)
+                 VALUES (?, ?)`,
+                [userId, CURRENT_AGREEMENT_VERSION]
+            );
+        }
+
+        return res.status(200).json({
+            message: 'Terms & Agreement accepted successfully.',
+            agreementAccepted: true
+        });
+
+    } catch (error) {
+
+        console.error('Agreement acceptance error:', error);
+
+        return res.status(500).json({
+            message: 'Unable to save your agreement acceptance.'
+        });
+    }
+};
+
+
+// -----------------------------
+// EXPORT FUNCTIONS
+// -----------------------------
+
+module.exports = {
+    registerUser,
+    loginUser,
+    acceptCurrentTerms
+};

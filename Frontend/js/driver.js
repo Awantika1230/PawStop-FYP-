@@ -272,7 +272,7 @@ if (driverForm) {
             );
 
             const response = await fetch(
-                "http://localhost:5000/api/drivers/profile",
+                "https://localhost:5000/api/drivers/profile",
                 {
                     method: requestMethod,
 
@@ -371,7 +371,7 @@ async function loadDriverProfile() {
     try {
 
         const response = await fetch(
-            "http://localhost:5000/api/drivers/profile",
+            "https://localhost:5000/api/drivers/profile",
             {
                 method: "GET",
                 headers: {

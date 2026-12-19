@@ -3,6 +3,8 @@ const express = require('express');
 const cors = require('cors');
 const path = require('path');
 const multer = require('multer');
+const fs = require('fs');
+const https = require('https');
 
 require('dotenv').config();
 
@@ -11,8 +13,21 @@ const app = express();
 // Database connection
 require('./config/db');
 
+// HTTPS certificate and private key
+const sslOptions = {
+    key: fs.readFileSync(
+        path.join(__dirname, 'certificates', 'localhost-key.pem')
+    ),
+    cert: fs.readFileSync(
+        path.join(__dirname, 'certificates', 'localhost.pem')
+    )
+};
+
 // Middleware
-app.use(cors());
+app.use(cors({
+    origin: 'https://localhost:5000'
+}));
+
 app.use(express.json());
 
 // Serve uploaded pet pictures
@@ -20,6 +35,11 @@ app.use(
     '/uploads',
     express.static(path.join(__dirname, 'uploads'))
 );
+
+// Serve PawStop frontend files
+app.use(express.static(
+    path.join(__dirname, '..', 'Frontend')
+));
 
 // Authentication routes
 const authRoutes = require('./routes/authRoutes');
@@ -33,15 +53,22 @@ app.use('/api/pets', petRoutes);
 const driverRoutes = require('./routes/driverRoutes');
 app.use('/api/drivers', driverRoutes);
 
+// Notification routes
 const notificationRoutes = require('./routes/notificationRoutes');
 app.use('/api/notifications', notificationRoutes);
 
+// Ride Booking routes
+const rideRoutes = require('./routes/rideRoutes');
+app.use('/api/rides', rideRoutes);
+
 // Home route
 app.get('/', (req, res) => {
-    res.send('Welcome to PawStop Backend!');
+    res.sendFile(
+        path.join(__dirname, '..', 'Frontend', 'index.html')
+    );
 });
 
-// Handle image upload errors
+// Handle image upload and server errors
 app.use((err, req, res, next) => {
 
     if (err instanceof multer.MulterError) {
@@ -73,9 +100,13 @@ app.use((err, req, res, next) => {
     });
 });
 
-// Start server
+// Start HTTPS server
 const PORT = process.env.PORT || 5000;
 
-app.listen(PORT, () => {
-    console.log(`PawStop server is running on port ${PORT}`);
+https.createServer(sslOptions, app).listen(PORT, () => {
+    console.log('====================================');
+    console.log('       PawStop HTTPS Server');
+    console.log('====================================');
+    console.log(`PawStop is running at https://localhost:${PORT}`);
+    console.log('HTTPS connection enabled!');
 });

@@ -1,5 +1,5 @@
 
-const NOTIFICATION_API = "http://localhost:5000/api/notifications";
+const NOTIFICATION_API = "https://localhost:5000/api/notifications";
 
 (function () {
     const token = localStorage.getItem("pawstopToken");

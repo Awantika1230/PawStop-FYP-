@@ -8,35 +8,246 @@
     <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+
     <main class="register-container">
+
         <section class="welcome-section">
             <h1>Welcome Back to PawStop 🐾</h1>
             <p>Your pet's next safe journey starts here.</p>
         </section>
 
         <section class="form-section">
+
             <h2>Login to Your Account</h2>
             <p>Enter your details to continue.</p>
 
             <form id="loginForm">
+
                 <label for="email">Email Address</label>
-                <input type="email" id="email"
-                       placeholder="Enter your email" required>
+                <input type="email"
+                       id="email"
+                       placeholder="Enter your email"
+                       required>
 
                 <label for="password">Password</label>
-                <input type="password" id="password"
-                       placeholder="Enter your password" required>
+                <input type="password"
+                       id="password"
+                       placeholder="Enter your password"
+                       required>
 
                 <button type="submit">Login</button>
-                <p id="message"></p>
+
+                <p id="message" role="status"></p>
+
             </form>
 
             <p>Don't have an account?
                 <a href="register.html">Register</a>
             </p>
+
         </section>
+
     </main>
 
+
+    <!-- Guidelines and Terms Popup -->
+    <div id="termsModal"
+         class="terms-modal"
+         role="dialog"
+         aria-modal="true"
+         aria-labelledby="termsTitle"
+         hidden>
+
+        <div class="terms-content">
+
+            <div class="terms-header">
+
+                <h2 id="termsTitle">PawStop Guidelines & Terms</h2>
+
+                <button type="button"
+                        id="closeTerms"
+                        class="close-terms"
+                        aria-label="Close popup">
+                    &times;
+                </button>
+
+            </div>
+
+            <p class="terms-intro">
+                We have updated our Guidelines & Terms of Agreement.
+                Please review the updated agreement before continuing
+                to use PawStop.
+            </p>
+
+
+            <div class="terms-scroll" id="termsScroll">
+
+                <h3>1. About PawStop</h3>
+
+                <p>
+                    PawStop is an academic prototype designed to support
+                    pet-friendly transportation and urgent animal rescue
+                    transport. It helps connect users with suitable drivers
+                    based on transportation requirements and driver preferences.
+                </p>
+
+                <p>
+                    PawStop is not a veterinary service, emergency medical
+                    provider or guaranteed animal rescue service.
+                </p>
+
+
+                <h3>2. User Responsibilities</h3>
+
+                <ul>
+                    <li>Provide accurate and up-to-date registration information.</li>
+                    <li>Use the platform respectfully and responsibly.</li>
+                    <li>Do not create fake accounts or provide misleading information.</li>
+                    <li>Keep your login credentials private and secure.</li>
+                    <li>Report inaccurate information or inappropriate activity.</li>
+                </ul>
+
+
+                <h3>3. Pet Owner Guidelines</h3>
+
+                <ul>
+                    <li>Provide accurate pet details, including species, size and weight.</li>
+                    <li>Inform drivers about special handling requirements.</li>
+                    <li>Use suitable carriers or restraints where appropriate.</li>
+                    <li>Ensure the animal is prepared for transportation.</li>
+                    <li>For medical emergencies, contact a qualified veterinarian.</li>
+                </ul>
+
+
+                <h3>4. Driver Guidelines</h3>
+
+                <ul>
+                    <li>Provide accurate driving licence and vehicle information.</li>
+                    <li>Keep vehicle and registration details up to date.</li>
+                    <li>Only accept transportation requests you can safely handle.</li>
+                    <li>Maintain a clean and suitable vehicle environment.</li>
+                    <li>Handle animals carefully and respectfully.</li>
+                    <li>Never accept a request beyond your vehicle's capacity.</li>
+                </ul>
+
+
+                <h3>5. Animal Welfare and Safety</h3>
+
+                <ul>
+                    <li>Animal welfare must be treated as a priority.</li>
+                    <li>Animals must not be mistreated, neglected or deliberately harmed.</li>
+                    <li>Appropriate carriers, restraints and handling arrangements should be used.</li>
+                    <li>Urgent transport does not replace professional veterinary care.</li>
+                </ul>
+
+
+                <h3>6. Urgent and Rescue Transportation</h3>
+
+                <p>
+                    Users should provide accurate information about an
+                    animal's condition and destination when requesting
+                    urgent transportation.
+                </p>
+
+                <p>
+                    Driver availability and acceptance are not guaranteed.
+                    Users should contact appropriate rescue organisations
+                    or veterinary services when immediate assistance is needed.
+                </p>
+
+
+                <h3>7. Privacy and Personal Information</h3>
+
+                <p>
+                    Personal information such as names, email addresses,
+                    phone numbers, pet details and transportation information
+                    should only be provided for legitimate platform purposes.
+                </p>
+
+                <p>
+                    Users should not share another person's personal
+                    information without permission.
+                </p>
+
+
+                <h3>8. Account Security and Responsibility</h3>
+
+                <ul>
+                    <li>Users are responsible for activity under their accounts.</li>
+                    <li>Do not share your password with other people.</li>
+                    <li>Notify the platform administrator about suspected unauthorised access.</li>
+                    <li>Accounts may be restricted or deactivated for misuse.</li>
+                </ul>
+
+
+                <h3>9. Account Deactivation and Discontinuation of Services</h3>
+
+                <ul>
+                    <li>Users who no longer wish to use PawStop are requested to inform the platform administrator and request account deactivation.</li>
+
+                    <li>Users should ensure that any ongoing ride requests or responsibilities are addressed before requesting deactivation.</li>
+
+                    <li>Once deactivated, users will no longer be able to log in or access PawStop services unless their account is reactivated by an authorised administrator.</li>
+
+                    <li>Account deactivation does not automatically mean permanent deletion of personal information or associated records.</li>
+
+                    <li>Certain information may be retained where necessary for ride history, safety, security and platform administration.</li>
+                </ul>
+
+
+                <h3>10. Platform Limitations</h3>
+
+                <p>
+                    PawStop is an academic project prototype. It does not
+                    guarantee driver availability, transportation completion,
+                    rescue outcomes or veterinary assistance.
+                </p>
+
+
+                <h3>11. Acceptance of Terms</h3>
+
+                <p>
+                    By selecting "I Agree", you confirm that you have read
+                    and understood these guidelines and agree to follow
+                    them while using PawStop.
+                </p>
+
+
+                <p class="terms-version">
+                    Agreement version: 1.1
+                </p>
+
+            </div>
+
+
+            <p class="scroll-instruction" id="scrollInstruction">
+                Please scroll to the bottom to enable the acceptance button.
+            </p>
+
+
+            <div class="terms-actions">
+
+                <button type="button"
+                        id="declineTerms"
+                        class="decline-button">
+                    I Do Not Agree
+                </button>
+
+                <button type="button"
+                        id="agreeTerms"
+                        class="agree-button"
+                        disabled>
+                    I Agree
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- Login JavaScript -->
     <script src="js/login.js"></script>
 
 </body>

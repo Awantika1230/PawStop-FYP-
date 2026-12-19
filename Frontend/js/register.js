@@ -132,7 +132,7 @@ registerForm.addEventListener("submit", async function(event) {
         message.style.color = "blue";
 
         const response = await fetch(
-            "http://localhost:5000/api/auth/register",
+            "https://localhost:5000/api/auth/register",
             {
                 method: "POST",
 
