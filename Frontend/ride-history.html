@@ -1,0 +1,108 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PawStop | Ride History</title>
+    <link rel="stylesheet" href="css/ride-history.css">
+</head>
+
+<body>
+
+    <header class="navbar">
+        <a href="dashboard.html" class="logo">🐾 PawStop</a>
+
+        <nav>
+            <a href="dashboard.html">Home</a>
+            <a href="pets.html">My Pets</a>
+            <a href="booking.html">Book a Ride</a>
+            <a href="ride-history.html" class="active">Ride History</a>
+        </nav>
+
+        <div class="user-section">
+            <span id="welcomeUser">Welcome!</span>
+
+            <!-- Notification Bell -->
+            <div class="notification-wrapper">
+
+                <button
+                    type="button"
+                    id="notificationBell"
+                    class="notification-bell"
+                    aria-label="Notifications"
+                    aria-expanded="false"
+                >
+                    🔔
+                    <span
+                        id="notificationCount"
+                        class="notification-count"
+                        hidden
+                    >0</span>
+                </button>
+
+                <!-- Notification Dropdown -->
+                <div
+                    id="notificationPanel"
+                    class="notification-panel"
+                    hidden
+                >
+                    <div class="notification-header">
+                        <h3>Notifications</h3>
+
+                        <button type="button" id="markAllReadBtn">
+                            Mark all as read
+                        </button>
+                    </div>
+
+                    <div
+                        id="notificationList"
+                        class="notification-list"
+                    >
+                        <p>Loading notifications...</p>
+                    </div>
+                </div>
+
+            </div>
+
+            <button id="logoutBtn" type="button">Logout</button>
+        </div>
+    </header>
+
+    <main class="container">
+
+        <section class="page-heading">
+            <p class="eyebrow">YOUR JOURNEY WITH PAWSTOP</p>
+            <h1>Ride History 🐾</h1>
+            <p>View and manage your pet transportation requests.</p>
+        </section>
+
+        <section class="filter-section">
+            <label for="statusFilter">Filter by status:</label>
+
+            <select id="statusFilter">
+                <option value="all">All Rides</option>
+                <option value="pending">Pending</option>
+                <option value="accepted">Accepted</option>
+                <option value="completed">Completed</option>
+                <option value="cancelled">Cancelled</option>
+            </select>
+
+            <button id="refreshBtn" type="button">↻ Refresh</button>
+        </section>
+
+        <section id="ridesContainer" class="rides-container">
+            <p class="loading-message">Loading your ride history...</p>
+        </section>
+
+    </main>
+
+    <footer>
+        <p>© 2026 PawStop. Made with ❤️ for pets.</p>
+    </footer>
+
+    <script src="js/notifications.js"></script>
+    <script src="js/ride-history.js"></script>
+
+</body>
+</html>

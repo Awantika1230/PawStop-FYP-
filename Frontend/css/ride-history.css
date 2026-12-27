@@ -1,0 +1,476 @@
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: "Segoe UI", Arial, sans-serif;
+    background: #f8faf5;
+    color: #333;
+}
+
+/* NAVBAR - MATCHES PETS PAGE */
+
+.navbar {
+    background: #ffffff;
+    min-height: 75px;
+    padding: 15px 6%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.05);
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+.logo {
+    color: #34764a;
+    font-size: 25px;
+    font-weight: 800;
+    text-decoration: none;
+}
+
+.navbar nav {
+    display: flex;
+    gap: 28px;
+    flex-wrap: wrap;
+}
+
+.navbar nav a {
+    text-decoration: none;
+    color: #59685c;
+    font-size: 15px;
+    font-weight: 600;
+    transition: 0.3s;
+}
+
+.navbar nav a:hover,
+.navbar nav a.active {
+    color: #34764a;
+}
+
+.user-section {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    font-size: 14px;
+}
+
+/* Logout button only */
+.user-section #logoutBtn {
+    background: #34764a;
+    color: white;
+    border: none;
+    padding: 10px 19px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+/* RIDE HISTORY PAGE */
+
+.container {
+    width: 90%;
+    max-width: 1050px;
+    margin: 45px auto;
+    min-height: 65vh;
+}
+
+.page-heading {
+    margin-bottom: 28px;
+}
+
+.eyebrow {
+    color: #34764a;
+    font-size: 12px;
+    font-weight: bold;
+    letter-spacing: 2px;
+    margin-bottom: 10px;
+}
+
+.page-heading h1 {
+    font-size: 32px;
+    color: #285c39;
+    margin-bottom: 10px;
+}
+
+.page-heading p:last-child {
+    color: #777;
+}
+
+.filter-section {
+    background: white;
+    padding: 18px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 25px;
+    flex-wrap: wrap;
+}
+
+.filter-section label {
+    font-weight: 600;
+}
+
+.filter-section select {
+    padding: 9px 12px;
+    border: 1px solid #d5ded5;
+    border-radius: 6px;
+}
+
+.filter-section button {
+    padding: 9px 16px;
+    border: none;
+    border-radius: 6px;
+    background: #34764a;
+    color: white;
+    cursor: pointer;
+}
+
+.rides-container {
+    display: grid;
+    gap: 20px;
+}
+
+.ride-card {
+    background: white;
+    padding: 24px;
+    border-radius: 12px;
+    box-shadow: 0 3px 12px rgba(0,0,0,0.05);
+}
+
+.ride-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 18px;
+    flex-wrap: wrap;
+}
+
+.ride-card h2 {
+    color: #285c39;
+    font-size: 19px;
+}
+
+.ride-date {
+    color: #888;
+    font-size: 13px;
+    margin-top: 5px;
+}
+
+.status {
+    padding: 7px 13px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: bold;
+    text-transform: capitalize;
+}
+
+.status-pending {
+    background: #fff2cc;
+    color: #916b00;
+}
+
+.status-accepted {
+    background: #dceeff;
+    color: #1765a0;
+}
+
+.status-completed {
+    background: #dff4e5;
+    color: #267443;
+}
+
+.status-cancelled {
+    background: #ffe0e0;
+    color: #b52b2b;
+}
+
+.status-default {
+    background: #eeeeee;
+    color: #555;
+}
+
+.ride-details {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+    margin-bottom: 18px;
+}
+
+.detail-box {
+    background: #f8faf5;
+    padding: 14px;
+    border-radius: 8px;
+}
+
+.detail-box small {
+    display: block;
+    color: #888;
+    margin-bottom: 6px;
+}
+
+.detail-box p {
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.pet-list {
+    border-top: 1px solid #e8eee8;
+    padding-top: 15px;
+    margin-top: 15px;
+}
+
+.pet-list h3 {
+    color: #34764a;
+    font-size: 15px;
+    margin-bottom: 10px;
+}
+
+.pet-tags {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.pet-tag {
+    background: #edf5ed;
+    color: #34764a;
+    padding: 7px 12px;
+    border-radius: 20px;
+    font-size: 13px;
+}
+
+.ride-extra {
+    margin-top: 15px;
+    color: #666;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.cancel-ride-btn {
+    margin-top: 18px;
+    padding: 10px 17px;
+    background: #fff;
+    color: #c0392b;
+    border: 1px solid #c0392b;
+    border-radius: 7px;
+    cursor: pointer;
+}
+
+.cancel-ride-btn:hover {
+    background: #c0392b;
+    color: white;
+}
+
+.empty-state {
+    background: white;
+    padding: 45px 20px;
+    border-radius: 12px;
+    text-align: center;
+    color: #777;
+}
+
+.empty-state h2 {
+    color: #34764a;
+    margin-bottom: 10px;
+}
+
+.empty-state a {
+    display: inline-block;
+    margin-top: 18px;
+    background: #34764a;
+    color: white;
+    padding: 11px 18px;
+    text-decoration: none;
+    border-radius: 7px;
+}
+
+.loading-message {
+    color: #777;
+    text-align: center;
+    padding: 30px;
+}
+
+footer {
+    text-align: center;
+    padding: 25px;
+    color: #888;
+}
+
+/* NOTIFICATION SYSTEM */
+
+.notification-wrapper {
+    position: relative;
+}
+
+.user-section .notification-bell {
+    position: relative;
+    border: none;
+    background: transparent !important;
+    color: inherit;
+    cursor: pointer;
+    font-size: 22px;
+    padding: 8px;
+    border-radius: 0;
+    box-shadow: none;
+    width: auto;
+}
+
+.user-section .notification-bell:hover {
+    background: transparent !important;
+}
+
+.notification-count {
+    position: absolute;
+    top: 0;
+    right: 0;
+    background: #e53935;
+    color: white;
+    font-size: 11px;
+    min-width: 17px;
+    height: 17px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.notification-count[hidden] {
+    display: none;
+}
+
+.notification-panel {
+    position: absolute;
+    top: 45px;
+    right: 0;
+    width: 320px;
+    max-height: 400px;
+    overflow-y: auto;
+    background: white;
+    border: 1px solid #ddd;
+    border-radius: 10px;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.15);
+    z-index: 1000;
+    color: #333;
+}
+
+.notification-panel[hidden] {
+    display: none;
+}
+
+.notification-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px;
+    border-bottom: 1px solid #eee;
+}
+
+.notification-header h3 {
+    margin: 0;
+}
+
+.notification-header button,
+.mark-read-btn {
+    cursor: pointer;
+    border: none;
+    background: transparent;
+    color: #287a54;
+    font-size: 12px;
+}
+
+.notification-item {
+    padding: 12px;
+    border-bottom: 1px solid #eee;
+}
+
+.notification-item.unread {
+    background: #f0f8f3;
+    border-left: 4px solid #287a54;
+}
+
+.notification-item h4 {
+    margin: 0 0 5px;
+}
+
+.notification-item p {
+    margin: 5px 0;
+    font-size: 14px;
+}
+
+.notification-item small {
+    color: #777;
+}
+
+.mark-read-btn {
+    display: block;
+    margin-top: 8px;
+}
+
+/* NOTIFICATION TOAST */
+
+.pawstop-notification-toast {
+    position: fixed;
+    top: 85px;
+    right: 20px;
+    z-index: 2000;
+    width: 280px;
+    padding: 15px;
+    background: white;
+    border-left: 5px solid #287a54;
+    border-radius: 8px;
+    box-shadow: 0 4px 18px rgba(0,0,0,0.2);
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-10px);
+    transition: 0.25s ease;
+}
+
+.pawstop-notification-toast.show {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+}
+
+.pawstop-notification-toast p {
+    margin: 6px 0 0;
+    font-size: 14px;
+}
+
+/* RESPONSIVE DESIGN */
+
+@media (max-width: 900px) {
+    .navbar {
+        justify-content: center;
+    }
+}
+
+@media (max-width: 600px) {
+    .navbar {
+        flex-direction: row;
+        justify-content: center;
+    }
+
+    .navbar nav {
+        justify-content: center;
+        gap: 14px;
+    }
+
+    .ride-details {
+        grid-template-columns: 1fr;
+    }
+
+    .ride-card {
+        padding: 18px;
+    }
+
+    .notification-panel {
+        width: 290px;
+        right: -50px;
+    }
+}

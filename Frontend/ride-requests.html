@@ -1,0 +1,175 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Ride Requests | PawStop</title>
+
+    <link rel="stylesheet" href="css/ride-requests.css">
+</head>
+
+<body>
+
+    <!-- Navigation Bar -->
+    <header class="navbar">
+
+        <div class="logo">
+            <a href="driver-dashboard.html">PawStop<span>.</span></a>
+        </div>
+
+        <nav class="nav-links">
+            <a href="driver-dashboard.html">Home</a>
+            <a href="driver.html">My Driver Profile</a>
+            <a href="ride-requests.html" class="active">Ride Requests</a>
+            <a href="driver-ride-history.html">Ride History</a>
+        </nav>
+
+        <div class="nav-user">
+
+            <span id="welcomeUser">Welcome, Driver!</span>
+
+            <div class="notification-wrapper">
+
+                <button type="button"
+                    id="notificationBell"
+                    class="notification-bell"
+                    aria-label="Notifications"
+                    aria-expanded="false">
+                    🔔
+                    <span id="notificationCount"
+                        class="notification-count" hidden>0</span>
+                </button>
+
+                <div id="notificationPanel"
+                    class="notification-panel" hidden>
+
+                    <div class="notification-header">
+                        <h3>Notifications</h3>
+
+                        <button type="button" id="markAllReadBtn">
+                            Mark all as read
+                        </button>
+                    </div>
+
+                    <div id="notificationList" class="notification-list">
+                        <p>Loading notifications...</p>
+                    </div>
+
+                </div>
+
+            </div>
+
+            <button id="logoutBtn" class="logout-btn">
+                Logout
+            </button>
+
+        </div>
+
+    </header>
+
+
+    <!-- Main Content -->
+    <main class="requests-container">
+
+        <!-- Page Heading -->
+        <section class="page-heading">
+
+            <div>
+                <p class="eyebrow">PAWSTOP DRIVER</p>
+
+                <h1>Ride Requests</h1>
+
+                <p>
+                    Find suitable pet transportation requests
+                    and choose the journeys you can support.
+                </p>
+            </div>
+
+            <button id="refreshBtn" class="refresh-btn">
+                ↻ Refresh Requests
+            </button>
+
+        </section>
+
+
+        <!-- Information -->
+        <section class="info-banner">
+            <span>🐾</span>
+
+            <p>
+                Only requests matching your accepted pet species,
+                sizes and vehicle capacity will appear here.
+            </p>
+        </section>
+
+
+        <!-- Request Summary -->
+        <section class="request-summary">
+
+            <div class="summary-card">
+                <span>📋</span>
+                <div>
+                    <p>Available Requests</p>
+                    <h2 id="requestCount">0</h2>
+                </div>
+            </div>
+
+            <div class="summary-card">
+                <span>🚑</span>
+                <div>
+                    <p>Urgent Requests</p>
+                    <h2 id="urgentCount">0</h2>
+                </div>
+            </div>
+
+        </section>
+
+
+        <!-- Loading Message -->
+        <div id="loadingMessage" class="message">
+            Loading suitable ride requests...
+        </div>
+
+
+        <!-- Error Message -->
+        <div id="errorMessage" class="message error-message" hidden>
+        </div>
+
+
+        <!-- Empty State -->
+        <div id="emptyMessage" class="empty-state" hidden>
+
+            <div>🐶</div>
+
+            <h2>No Ride Requests Available</h2>
+
+            <p>
+                There are currently no suitable pending ride requests.
+                Please check again later.
+            </p>
+
+        </div>
+
+
+        <!-- Ride Request Cards -->
+        <section id="requestsList" class="requests-list">
+
+        </section>
+
+    </main>
+
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p>© 2026 PawStop. Making every pet journey safer. 🐾</p>
+    </footer>
+
+
+    <script src="js/notifications.js"></script>
+    <script src="js/ride-requests.js"></script>
+
+</body>
+</html>

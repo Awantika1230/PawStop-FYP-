@@ -728,13 +728,602 @@ const updateDriverAvailability = (req, res) => {
 
 };
 
+
+
+// Helper: safely convert JSON fields from the database into arrays
+const parseDriverArray = (value) => {
+    try {
+        if (Array.isArray(value)) return value;
+        if (!value) return [];
+        return JSON.parse(value);
+    } catch (error) {
+        return [];
+    }
+};
+
+
+// Get pending ride requests suitable for the logged-in driver
+const getAvailableRideRequests = async (req, res) => {
+    try {
+        const userId = req.user.userId;
+        const promiseDb = db.promise();
+
+        // Get driver profile and vehicle details
+        const [driverRows] = await promiseDb.execute(
+            `SELECT
+                d.driver_id,
+                d.accepted_species,
+                d.accepted_sizes,
+                d.emergency_willingness,
+                d.is_available,
+                v.pet_capacity,
+                v.max_pet_weight
+             FROM drivers d
+             JOIN driver_vehicles v ON d.driver_id = v.driver_id
+             WHERE d.user_id = ?`,
+            [userId]
+        );
+
+        if (driverRows.length === 0) {
+            return res.status(404).json({
+                message: 'Please complete your driver profile and vehicle details first.'
+            });
+        }
+
+        const driver = driverRows[0];
+
+        if (!driver.is_available) {
+            return res.status(403).json({
+                message: 'You are currently unavailable. Turn on your availability to view ride requests.'
+            });
+        }
+
+        const acceptedSpecies = parseDriverArray(driver.accepted_species)
+            .map(item => String(item).toLowerCase());
+
+        const acceptedSizes = parseDriverArray(driver.accepted_sizes)
+            .map(item => String(item).toLowerCase());
+
+        // Get pending requests, their pets and owner information
+        const [rows] = await promiseDb.execute(
+            `SELECT
+                r.request_id,
+                r.owner_id,
+                r.pickup_address,
+                r.destination_address,
+                r.ride_type,
+                r.urgency_level,
+                r.requested_pickup_time,
+                r.special_instructions,
+                r.created_at,
+                u.full_name AS owner_name,
+                p.pet_id,
+                p.pet_name,
+                p.species,
+                p.breed,
+                p.size,
+                p.weight_kg,
+                p.special_requirements
+             FROM ride_requests r
+             JOIN ride_request_pets rp ON r.request_id = rp.request_id
+             JOIN pets p ON rp.pet_id = p.pet_id
+             JOIN users u ON r.owner_id = u.user_id
+             WHERE r.status = 'pending'
+               AND r.driver_id IS NULL
+               AND NOT EXISTS (
+                   SELECT 1
+                   FROM driver_ride_responses dr
+                   WHERE dr.request_id = r.request_id
+                     AND dr.driver_id = ?
+               )
+             ORDER BY
+                CASE WHEN r.urgency_level = 'urgent' THEN 0 ELSE 1 END,
+                r.created_at ASC`,
+            [driver.driver_id]
+        );
+
+        // Group multiple pets belonging to the same request
+        const requestsMap = new Map();
+
+        for (const row of rows) {
+            if (!requestsMap.has(row.request_id)) {
+                requestsMap.set(row.request_id, {
+                    requestId: row.request_id,
+                    ownerId: row.owner_id,
+                    ownerName: row.owner_name,
+                    pickupAddress: row.pickup_address,
+                    destinationAddress: row.destination_address,
+                    rideType: row.ride_type,
+                    urgencyLevel: row.urgency_level,
+                    requestedPickupTime: row.requested_pickup_time,
+                    specialInstructions: row.special_instructions,
+                    createdAt: row.created_at,
+                    pets: []
+                });
+            }
+
+            requestsMap.get(row.request_id).pets.push({
+                petId: row.pet_id,
+                petName: row.pet_name,
+                species: row.species,
+                breed: row.breed,
+                size: row.size,
+                weightKg: row.weight_kg,
+                specialRequirements: row.special_requirements
+            });
+        }
+
+        // Filter requests according to driver and vehicle compatibility
+        const suitableRequests = [];
+
+        for (const request of requestsMap.values()) {
+            const speciesCompatible = request.pets.every(pet =>
+                acceptedSpecies.includes(String(pet.species).toLowerCase())
+            );
+
+            const sizesCompatible = request.pets.every(pet =>
+                !pet.size ||
+                acceptedSizes.includes(String(pet.size).toLowerCase())
+            );
+
+            const capacityCompatible =
+                request.pets.length <= Number(driver.pet_capacity);
+
+            const totalWeight = request.pets.reduce(
+                (total, pet) => total + Number(pet.weightKg || 0),
+                0
+            );
+
+            const weightCompatible =
+                driver.max_pet_weight === null ||
+                totalWeight <= Number(driver.max_pet_weight);
+
+            const emergencyCompatible =
+                request.rideType !== 'rescue' &&
+                request.urgencyLevel !== 'urgent'
+                    ? true
+                    : driver.emergency_willingness !== 'no';
+
+            if (
+                speciesCompatible &&
+                sizesCompatible &&
+                capacityCompatible &&
+                weightCompatible &&
+                emergencyCompatible
+            ) {
+                suitableRequests.push(request);
+            }
+        }
+
+        return res.status(200).json({
+            message: 'Available ride requests retrieved successfully.',
+            requests: suitableRequests
+        });
+
+    } catch (error) {
+        console.error('Get available ride requests error:', error);
+
+        return res.status(500).json({
+            message: 'Failed to retrieve ride requests.'
+        });
+    }
+};
+
+
+// Accept a ride request
+const acceptRideRequest = async (req, res) => {
+    let connection;
+
+    try {
+        const userId = req.user.userId;
+        const requestId = Number(req.params.id);
+
+        if (!Number.isInteger(requestId) || requestId <= 0) {
+            return res.status(400).json({
+                message: 'Invalid ride request ID.'
+            });
+        }
+
+        connection = db.promise();
+        await connection.beginTransaction();
+
+        const [drivers] = await connection.execute(
+            `SELECT driver_id, is_available
+             FROM drivers
+             WHERE user_id = ?`,
+            [userId]
+        );
+
+        if (drivers.length === 0 || !drivers[0].is_available) {
+            await connection.rollback();
+
+            return res.status(403).json({
+                message: 'Your driver profile is unavailable.'
+            });
+        }
+
+        const driverId = drivers[0].driver_id;
+
+        // Lock the request so two drivers cannot accept it simultaneously
+        const [requests] = await connection.execute(
+            `SELECT request_id, owner_id, status, driver_id
+             FROM ride_requests
+             WHERE request_id = ?
+             FOR UPDATE`,
+            [requestId]
+        );
+
+        if (
+            requests.length === 0 ||
+            requests[0].status !== 'pending' ||
+            requests[0].driver_id !== null
+        ) {
+            await connection.rollback();
+
+            return res.status(409).json({
+                message: 'This ride request is no longer available.'
+            });
+        }
+
+        // Check whether this driver previously rejected the request
+        const [previousResponses] = await connection.execute(
+            `SELECT response_id
+             FROM driver_ride_responses
+             WHERE request_id = ? AND driver_id = ?`,
+            [requestId, driverId]
+        );
+
+        if (previousResponses.length > 0) {
+            await connection.rollback();
+
+            return res.status(409).json({
+                message: 'You have already rejected this ride request.'
+            });
+        }
+
+        await connection.execute(
+            `UPDATE ride_requests
+             SET driver_id = ?, status = 'accepted'
+             WHERE request_id = ? AND status = 'pending'`,
+            [driverId, requestId]
+        );
+
+        await connection.commit();
+
+        // Notify the pet owner after the ride is successfully accepted
+        const ownerId = requests[0].owner_id;
+
+        try {
+            await createNotification(
+                ownerId,
+                'Driver Accepted Your Ride',
+                `A driver has accepted your ride request #${requestId}.`,
+                'ride'
+            );
+        } catch (notificationError) {
+            console.error('Ride acceptance notification error:', notificationError);
+        }
+
+        return res.status(200).json({
+            message: 'Ride request accepted successfully.'
+        });
+
+    } catch (error) {
+        if (connection) await connection.rollback();
+
+        console.error('Accept ride request error:', error);
+
+        return res.status(500).json({
+            message: 'Failed to accept ride request.'
+        });
+
+    } 
+};
+
+
+// Reject a ride request
+const rejectRideRequest = async (req, res) => {
+    let connection;
+
+    try {
+        const userId = req.user.userId;
+        const requestId = Number(req.params.id);
+
+        if (!Number.isInteger(requestId) || requestId <= 0) {
+            return res.status(400).json({
+                message: 'Invalid ride request ID.'
+            });
+        }
+
+        connection = db.promise();
+        await connection.beginTransaction();
+
+        const [drivers] = await connection.execute(
+            `SELECT driver_id
+             FROM drivers
+             WHERE user_id = ?`,
+            [userId]
+        );
+
+        if (drivers.length === 0) {
+            await connection.rollback();
+
+            return res.status(404).json({
+                message: 'Driver profile not found.'
+            });
+        }
+
+        const driverId = drivers[0].driver_id;
+
+        // Lock the request before recording the rejection
+        const [requests] = await connection.execute(
+            `SELECT request_id, status, driver_id
+             FROM ride_requests
+             WHERE request_id = ?
+             FOR UPDATE`,
+            [requestId]
+        );
+
+        if (
+            requests.length === 0 ||
+            requests[0].status !== 'pending' ||
+            requests[0].driver_id !== null
+        ) {
+            await connection.rollback();
+
+            return res.status(409).json({
+                message: 'This ride request is no longer available.'
+            });
+        }
+
+        await connection.execute(
+            `INSERT INTO driver_ride_responses
+             (request_id, driver_id, response)
+             VALUES (?, ?, 'rejected')`,
+            [requestId, driverId]
+        );
+
+        await connection.commit();
+
+        return res.status(200).json({
+            message: 'Ride request rejected successfully.'
+        });
+
+    } catch (error) {
+        if (connection) await connection.rollback();
+
+        // Error code 1062 means this driver already rejected this request
+        if (error.code === 'ER_DUP_ENTRY') {
+            return res.status(409).json({
+                message: 'You have already rejected this ride request.'
+            });
+        }
+
+        console.error('Reject ride request error:', error);
+
+        return res.status(500).json({
+            message: 'Failed to reject ride request.'
+        });
+
+    } 
+};
+
+
+// Get all rides assigned to the logged-in driver
+const getDriverRideHistory = async (req, res) => {
+    try {
+        // Find the driver's driver_id
+        const [driverRows] = await db.promise().execute(
+            'SELECT driver_id FROM drivers WHERE user_id = ?',
+            [req.user.userId]
+        );
+
+        if (driverRows.length === 0) {
+            return res.status(404).json({
+                message: 'Driver profile not found.'
+            });
+        }
+
+        const driverId = driverRows[0].driver_id;
+
+        // Get all ride requests assigned to this driver
+        const [rows] = await db.promise().execute(
+            `SELECT
+                rr.request_id,
+                rr.pickup_address,
+                rr.destination_address,
+                rr.ride_type,
+                rr.urgency_level,
+                rr.requested_pickup_time,
+                rr.special_instructions,
+                rr.status,
+                rr.created_at,
+                u.full_name AS owner_name,
+                u.phone AS owner_phone,
+                p.pet_id,
+                p.pet_name,
+                p.species,
+                p.breed,
+                p.size,
+                p.weight_kg,
+                p.special_requirements
+            FROM ride_requests rr
+            JOIN users u ON rr.owner_id = u.user_id
+            LEFT JOIN ride_request_pets rrp
+                ON rr.request_id = rrp.request_id
+            LEFT JOIN pets p
+                ON rrp.pet_id = p.pet_id
+            WHERE rr.driver_id = ?
+            ORDER BY rr.created_at DESC`,
+            [driverId]
+        );
+
+        // Group pets belonging to the same ride request
+        const rides = {};
+
+        rows.forEach(row => {
+            if (!rides[row.request_id]) {
+                rides[row.request_id] = {
+                    request_id: row.request_id,
+                    pickup_address: row.pickup_address,
+                    destination_address: row.destination_address,
+                    ride_type: row.ride_type,
+                    urgency_level: row.urgency_level,
+                    requested_pickup_time: row.requested_pickup_time,
+                    special_instructions: row.special_instructions,
+                    status: row.status,
+                    created_at: row.created_at,
+                    owner_name: row.owner_name,
+                    owner_phone: row.owner_phone,
+                    pets: []
+                };
+            }
+
+            if (row.pet_id) {
+                rides[row.request_id].pets.push({
+                    pet_id: row.pet_id,
+                    pet_name: row.pet_name,
+                    species: row.species,
+                    breed: row.breed,
+                    size: row.size,
+                    weight_kg: row.weight_kg,
+                    special_requirements: row.special_requirements
+                });
+            }
+        });
+
+        return res.status(200).json({
+            message: 'Driver ride history retrieved successfully.',
+            rides: Object.values(rides)
+        });
+
+    } catch (error) {
+        console.error('Get driver ride history error:', error);
+
+        return res.status(500).json({
+            message: 'Failed to retrieve driver ride history.'
+        });
+    }
+};
+
+
+
+// Update ride status (Driver)
+const updateDriverRideStatus = async (req, res, expectedStatus, newStatus, notificationTitle, notificationMessage) => {
+    try {
+        const requestId = req.params.id;
+        const userId = req.user.userId;
+
+        if (!requestId || isNaN(Number(requestId))) {
+            return res.status(400).json({
+                message: 'Invalid ride request ID.'
+            });
+        }
+
+        // Find the ride assigned to this driver
+        const [rides] = await db.promise().execute(
+            `SELECT rr.request_id, rr.owner_id, rr.status, d.driver_id
+             FROM ride_requests rr
+             JOIN drivers d ON rr.driver_id = d.driver_id
+             WHERE rr.request_id = ? AND d.user_id = ?`,
+            [requestId, userId]
+        );
+
+        if (rides.length === 0) {
+            return res.status(404).json({
+                message: 'Ride not found or not assigned to you.'
+            });
+        }
+
+        const ride = rides[0];
+
+        // Check whether the status transition is allowed
+        if (ride.status !== expectedStatus) {
+            return res.status(400).json({
+                message: `This ride cannot be updated. Current status: ${ride.status}.`
+            });
+        }
+
+        // Update only if the ride still has the expected status
+        const [result] = await db.promise().execute(
+            `UPDATE ride_requests
+             SET status = ?, updated_at = NOW()
+             WHERE request_id = ?
+             AND driver_id = ?
+             AND status = ?`,
+            [newStatus, requestId, ride.driver_id, expectedStatus]
+        );
+
+        if (result.affectedRows === 0) {
+            return res.status(409).json({
+                message: 'Ride status has already changed. Please refresh.'
+            });
+        }
+
+        // Notify the pet owner
+        await createNotification(
+            ride.owner_id,
+            notificationTitle,
+            notificationMessage,
+            'ride'
+        );
+
+        return res.status(200).json({
+            message: `Ride status updated to ${newStatus} successfully.`,
+            status: newStatus
+        });
+
+    } catch (error) {
+        console.error('Update driver ride status error:', error);
+
+        return res.status(500).json({
+            message: 'Failed to update ride status.'
+        });
+    }
+};
+
+
+// Start an accepted ride
+const startRide = async (req, res) => {
+    return updateDriverRideStatus(
+        req,
+        res,
+        'accepted',
+        'in_progress',
+        'Your Ride Has Started',
+        `Your driver has started ride request #${req.params.id}.`
+    );
+};
+
+
+// Complete an ongoing ride
+const completeRide = async (req, res) => {
+    return updateDriverRideStatus(
+        req,
+        res,
+        'in_progress',
+        'completed',
+        'Your Ride Has Been Completed',
+        `Your ride request #${req.params.id} has been completed.`
+    );
+};
+
+
 // Export controller functions
 module.exports = {
     saveDriverProfile,
     getDriverProfile,
     updateDriverProfile,
-    updateDriverAvailability
+    updateDriverAvailability,
+    getAvailableRideRequests,
+    acceptRideRequest,
+    rejectRideRequest,
+    getDriverRideHistory,
+    startRide,
+    completeRide
 };
+
+
 
 
 

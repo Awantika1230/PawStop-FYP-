@@ -1,7 +1,133 @@
 
 const db = require('../config/db');
+const { createNotification } = require('./notificationController');
 
 const connection = db.promise();
+
+// Safely parse driver preferences stored as JSON
+const parseDriverArray = (value) => {
+    try {
+        if (Array.isArray(value)) return value;
+        if (!value) return [];
+        return JSON.parse(value);
+    } catch (error) {
+        return [];
+    }
+};
+
+
+// Notify available drivers who are suitable for a ride
+const notifySuitableDrivers = async (
+    requestId,
+    rideType,
+    urgencyLevel,
+    pickupAddress,
+    petIds
+) => {
+    try {
+        // Get the selected pets
+        const placeholders = petIds.map(() => '?').join(',');
+
+        const [pets] = await connection.execute(
+            `SELECT pet_id, pet_name, species, size, weight_kg
+             FROM pets
+             WHERE pet_id IN (${placeholders})`,
+            petIds
+        );
+
+        // Get available drivers and their vehicle details
+        const [drivers] = await connection.execute(
+            `SELECT
+                d.driver_id,
+                d.user_id,
+                d.accepted_species,
+                d.accepted_sizes,
+                d.emergency_willingness,
+                v.pet_capacity,
+                v.max_pet_weight
+             FROM drivers d
+             JOIN driver_vehicles v
+                ON d.driver_id = v.driver_id
+             WHERE d.is_available = 1`
+        );
+
+        // Calculate total pet weight
+        const totalWeight = pets.reduce(
+            (total, pet) => total + Number(pet.weight_kg || 0),
+            0
+        );
+
+        // Find drivers who can handle this request
+        const suitableDrivers = drivers.filter(driver => {
+
+            const acceptedSpecies = parseDriverArray(
+                driver.accepted_species
+            ).map(item => String(item).toLowerCase());
+
+            const acceptedSizes = parseDriverArray(
+                driver.accepted_sizes
+            ).map(item => String(item).toLowerCase());
+
+            const speciesCompatible = pets.every(pet =>
+                acceptedSpecies.includes(
+                    String(pet.species).toLowerCase()
+                )
+            );
+
+            const sizesCompatible = pets.every(pet =>
+                !pet.size ||
+                acceptedSizes.includes(
+                    String(pet.size).toLowerCase()
+                )
+            );
+
+            const capacityCompatible =
+                pets.length <= Number(driver.pet_capacity);
+
+            const weightCompatible =
+                driver.max_pet_weight === null ||
+                totalWeight <= Number(driver.max_pet_weight);
+
+            const emergencyCompatible =
+                rideType !== 'rescue' &&
+                urgencyLevel !== 'urgent'
+                    ? true
+                    : driver.emergency_willingness !== 'no';
+
+            return (
+                speciesCompatible &&
+                sizesCompatible &&
+                capacityCompatible &&
+                weightCompatible &&
+                emergencyCompatible
+            );
+        });
+
+        // Send notifications to suitable drivers
+        const notificationType =
+            rideType === 'rescue' || urgencyLevel === 'urgent'
+                ? 'rescue'
+                : 'booking';
+
+        for (const driver of suitableDrivers) {
+
+            await createNotification(
+                driver.user_id,
+                'New Ride Request Available! 🐾',
+                `A new ${urgencyLevel === 'urgent' ? 'urgent ' : ''}ride request #${requestId} is available. Pickup location: ${pickupAddress}. Open your Ride Requests page to view the pet details.`,
+                notificationType
+            );
+
+        }
+
+        console.log(
+            `${suitableDrivers.length} suitable driver(s) notified for ride #${requestId}.`
+        );
+
+    } catch (error) {
+        console.error('Suitable driver notification error:', error);
+    }
+};
 
 // -----------------------------
 // CREATE RIDE REQUEST
@@ -159,6 +285,29 @@ const createRideRequest = async (req, res) => {
         // Commit transaction
         await connection.commit();
         transactionStarted = false;
+
+        // Create booking notification
+        // Create booking notification for the pet owner
+        try {
+            await createNotification(
+                ownerId,
+                'Ride Request Created',
+                'Your ride request has been created successfully. You can check its status in Ride History.',
+                'booking'
+            );
+        } catch (notificationError) {
+            console.error('Booking notification error:', notificationError);
+        }
+
+
+// Notify suitable available drivers
+await notifySuitableDrivers(
+    requestId,
+    rideType || 'normal',
+    urgencyLevel || 'normal',
+    pickupAddress.trim(),
+    uniquePetIds
+);
 
         return res.status(201).json({
             message: 'Ride request created successfully.',
@@ -375,6 +524,18 @@ const cancelRideRequest = async (req, res) => {
             return res.status(400).json({
                 message: 'Only pending ride requests can be cancelled.'
             });
+        }
+
+        // Create cancellation notification
+        try {
+            await createNotification(
+                ownerId,
+                'Ride Request Cancelled',
+                `Your ride request #${requestId} has been cancelled successfully.`,
+                'ride'
+            );
+        } catch (notificationError) {
+            console.error('Cancellation notification error:', notificationError);
         }
 
         return res.status(200).json({

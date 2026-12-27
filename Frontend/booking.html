@@ -1,0 +1,168 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PawStop | Book a Ride</title>
+    <link rel="stylesheet" href="css/booking.css">
+</head>
+<body>
+
+    <header class="navbar">
+        <a href="dashboard.html" class="logo">🐾 PawStop</a>
+
+        <nav>
+            <a href="dashboard.html">Home</a>
+            <a href="pets.html">My Pets</a>
+            <a href="booking.html" class="active">Book a Ride</a>
+            <a href="ride-history.html">Ride History</a>
+        </nav>
+
+        <div class="user-section">
+            <span id="welcomeUser">Welcome!</span>
+
+            <!-- Notification Bell -->
+            <div class="notification-wrapper">
+
+                <button
+                    type="button"
+                    id="notificationBell"
+                    class="notification-bell"
+                    aria-label="Notifications"
+                    aria-expanded="false"
+                >
+                    🔔
+                    <span
+                        id="notificationCount"
+                        class="notification-count"
+                        hidden
+                    >0</span>
+                </button>
+
+                <!-- Notification Dropdown -->
+                <div
+                    id="notificationPanel"
+                    class="notification-panel"
+                    hidden
+                >
+                    <div class="notification-header">
+                        <h3>Notifications</h3>
+
+                        <button type="button" id="markAllReadBtn">
+                            Mark all as read
+                        </button>
+                    </div>
+
+                    <div
+                        id="notificationList"
+                        class="notification-list"
+                    >
+                        <p>Loading notifications...</p>
+                    </div>
+                </div>
+
+            </div>
+
+            <button id="logoutBtn" type="button">Logout</button>
+        </div>
+    </header>
+
+    <main class="container">
+
+        <section class="page-heading">
+            <p class="eyebrow">SAFE JOURNEYS FOR YOUR PETS</p>
+            <h1>Book a Ride 🐾</h1>
+            <p>Tell us about your journey and we'll help find suitable transportation.</p>
+        </section>
+
+        <section class="booking-card">
+
+            <form id="bookingForm">
+
+                <h2>1. Select Your Pet(s)</h2>
+                <p class="helper-text">Choose the pet or pets travelling with you.</p>
+
+                <div id="petsContainer" class="pets-container">
+                    <p>Loading your pets...</p>
+                </div>
+
+                <div class="form-divider"></div>
+
+                <h2>2. Journey Details</h2>
+
+                <div class="form-group">
+                    <label for="pickupAddress">Pickup Address *</label>
+                    <input
+                        type="text"
+                        id="pickupAddress"
+                        placeholder="Enter your pickup location"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="destinationAddress">Destination Address *</label>
+                    <input
+                        type="text"
+                        id="destinationAddress"
+                        placeholder="Enter your destination"
+                        required
+                    >
+                </div>
+
+                <div class="form-grid">
+
+                    <div class="form-group">
+                        <label for="rideType">Ride Type *</label>
+                        <select id="rideType" required>
+                            <option value="normal">Normal Ride</option>
+                            <option value="rescue">Rescue Ride</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="urgencyLevel">Urgency Level *</label>
+                        <select id="urgencyLevel" required>
+                            <option value="normal">Normal</option>
+                            <option value="urgent">Urgent</option>
+                        </select>
+                    </div>
+
+                </div>
+
+                <div class="form-group">
+                    <label for="pickupTime">Preferred Pickup Time</label>
+                    <input type="datetime-local" id="pickupTime">
+                </div>
+
+                <div class="form-group">
+                    <label for="specialInstructions">Special Instructions</label>
+                    <textarea
+                        id="specialInstructions"
+                        rows="4"
+                        placeholder="Mention any special requirements, such as a carrier, handling needs or your pet's condition."
+                    ></textarea>
+                </div>
+
+                <div id="bookingMessage" class="booking-message" role="status"></div>
+
+                <button type="submit" id="bookRideBtn" class="primary-btn">
+                    Confirm Ride Booking
+                </button>
+
+            </form>
+
+        </section>
+
+    </main>
+
+    <footer>
+        <p>© 2026 PawStop. Made with ❤️ for pets.</p>
+    </footer>
+
+    <script src="js/notifications.js"></script>
+    <script src="js/booking.js"></script>
+
+</body>
+</html>

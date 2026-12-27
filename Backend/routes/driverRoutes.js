@@ -6,7 +6,13 @@ const {
     saveDriverProfile,
     getDriverProfile,
     updateDriverProfile,
-    updateDriverAvailability
+    updateDriverAvailability,
+    getAvailableRideRequests,
+    acceptRideRequest,
+    rejectRideRequest,
+    getDriverRideHistory,
+    startRide,
+    completeRide
 } = require('../controllers/driverController');
 
 const {
@@ -14,36 +20,23 @@ const {
     authorizeRole
 } = require('../middleware/authMiddleware');
 
-// Get existing driver profile
-router.get(
-    '/profile',
-    verifyToken,
-    authorizeRole('driver'),
-    getDriverProfile
-);
+// All routes require an authenticated driver
+router.use(verifyToken);
+router.use(authorizeRole('driver'));
 
-// Save new driver profile
-router.post(
-    '/profile',
-    verifyToken,
-    authorizeRole('driver'),
-    saveDriverProfile
-);
+// Driver profile
+router.get('/profile', getDriverProfile);
+router.post('/profile', saveDriverProfile);
+router.put('/profile', updateDriverProfile);
 
-// Update existing driver profile
-router.put(
-    '/profile',
-    verifyToken,
-    authorizeRole('driver'),
-    updateDriverProfile
-);
+// Driver availability
+router.patch('/availability', updateDriverAvailability);
 
-// Update driver availability
-router.patch(
-    '/availability',
-    verifyToken,
-    authorizeRole('driver'),
-    updateDriverAvailability
-);
-
+// Driver ride requests
+router.get('/ride-requests', getAvailableRideRequests);
+router.patch('/ride-requests/:id/accept', acceptRideRequest);
+router.patch('/ride-requests/:id/reject', rejectRideRequest);
+router.get('/ride-history', getDriverRideHistory);
+router.patch('/ride-requests/:id/start', startRide);
+router.patch('/ride-requests/:id/complete', completeRide);
 module.exports = router;
